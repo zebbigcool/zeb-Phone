@@ -18,7 +18,7 @@ import java.util.Locale;
  */
 public final class ServerConfig {
     /** Used when serverUrl is left empty, so players need no setup. */
-    private static final String DEFAULT_URL = "https://duke-zebphone.duckdns.org";
+    private static final String DEFAULT_URL = "https://duke-zebphone.duckdns.org:8443";
     private static final String OFFICIAL_URL = "https://api.legacy-mc.xyz";
     /** Used when the file is broken, so a mistake never sends data to a server you did not pick. */
     private static final String UNUSABLE_URL = "https://invalid.invalid";
