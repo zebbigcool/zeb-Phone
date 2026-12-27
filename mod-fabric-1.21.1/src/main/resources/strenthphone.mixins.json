@@ -9,7 +9,7 @@
     "InGameHudMixin",
     "PlayerEntityModelMixin",
     "PlayerHeldItemFeatureRendererMixin",
-    "WorldRendererMixin"
+    "HeldItemFeatureRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

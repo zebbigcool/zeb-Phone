@@ -1,5 +1,6 @@
 package com.strenthphone.phone;
 
+import com.strenthphone.render.Pixels;
 import com.strenthphone.StrenthphoneClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
@@ -558,7 +559,8 @@ public final class CameraAppState {
         if (pendingFullPhoto) {
             pendingFullPhoto = false;
             try {
-                ScreenshotRecorder.takeScreenshot(fb, 1, nativeImage -> cameraWorker.execute(() -> {
+                NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(fb);
+                cameraWorker.execute(() -> {
                     try (NativeImage img = nativeImage) {
                         BufferedImage photo = new BufferedImage(960, 960, BufferedImage.TYPE_INT_ARGB);
                         int[] dst = ((DataBufferInt) photo.getRaster().getDataBuffer()).getData();
@@ -568,7 +570,7 @@ public final class CameraAppState {
                     } finally {
                         photoInFlight.set(false);
                     }
-                }));
+                });
             } catch (Exception ignored) {
                 photoInFlight.set(false);
             }
@@ -584,8 +586,6 @@ public final class CameraAppState {
         boolean captureRec = recordingVideo;
         boolean capturePreview = previewNeeded || !captureCall;
         boolean fastSample = quality == 0 || (quality == 1 && smoothedFrameDt > 0.028f);
-        int targetMinH = captureRec ? (quality == 0 ? 240 : RECORD_H) : (quality == 2 ? (captureCall ? CALL_H : PREVIEW_H) : 240);
-        int downscale = pickSafeDownscale(fb.textureWidth, fb.textureHeight, targetMinH, quality);
         boolean usePrevB = writePreviewB;
         if (capturePreview) {
             writePreviewB = !writePreviewB;
@@ -602,7 +602,8 @@ public final class CameraAppState {
         long recordInterval = quality == 0 ? 84_000_000L : (quality == 1 ? 64_000_000L : 58_000_000L);
 
         try {
-            ScreenshotRecorder.takeScreenshot(fb, downscale, nativeImage -> cameraWorker.execute(() -> {
+            NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(fb);
+            cameraWorker.execute(() -> {
                 try (NativeImage img = nativeImage) {
                     if (capturePreview) {
                         if (fastSample) {
@@ -641,22 +642,10 @@ public final class CameraAppState {
                 } finally {
                     previewInFlight.set(false);
                 }
-            }));
+            });
         } catch (Exception ignored) {
             previewInFlight.set(false);
         }
-    }
-
-    private static int pickSafeDownscale(int width, int height, int neededHeight, int quality) {
-        int minH4 = quality == 0 ? 160 : (quality == 1 ? 240 : neededHeight);
-        if (width % 4 == 0 && height % 4 == 0 && (height / 4) >= minH4) {
-            return 4;
-        }
-        int minH2 = quality == 0 ? 180 : 240;
-        if (width % 2 == 0 && height % 2 == 0 && (height / 2) >= minH2) {
-            return 2;
-        }
-        return 1;
     }
 
     private static void copyCroppedNearest(
@@ -695,7 +684,7 @@ public final class CameraAppState {
             int sy = Math.min(maxY, Math.max(0, (int) (sy0 + y * scaleY)));
             int row = y * outW;
             for (int x = 0; x < outW; x++) {
-                dst[row + x] = alphaMask | (src.getColorArgb(xLut[x], sy) & 0x00FFFFFF);
+                dst[row + x] = alphaMask | (Pixels.swapRedBlue(src.getColor(xLut[x], sy)) & 0x00FFFFFF);
             }
         }
     }
@@ -753,10 +742,10 @@ public final class CameraAppState {
                 int wx = wxLut[x];
                 int iwx = 256 - wx;
 
-                int c00 = src.getColorArgb(x0, y0);
-                int c10 = src.getColorArgb(x1, y0);
-                int c01 = src.getColorArgb(x0, y1);
-                int c11 = src.getColorArgb(x1, y1);
+                int c00 = Pixels.swapRedBlue(src.getColor(x0, y0));
+                int c10 = Pixels.swapRedBlue(src.getColor(x1, y0));
+                int c01 = Pixels.swapRedBlue(src.getColor(x0, y1));
+                int c11 = Pixels.swapRedBlue(src.getColor(x1, y1));
 
                 int r = ((((c00 >> 16) & 0xFF) * iwx + ((c10 >> 16) & 0xFF) * wx) * iwy
                         + (((c01 >> 16) & 0xFF) * iwx + ((c11 >> 16) & 0xFF) * wx) * wy) >>> 16;

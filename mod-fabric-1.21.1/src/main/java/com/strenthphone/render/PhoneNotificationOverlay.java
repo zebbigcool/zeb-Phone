@@ -1,10 +1,10 @@
 package com.strenthphone.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.phone.PlayerAvatarCache;
 import com.strenthphone.ui.PhoneNotificationManager;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.Identifier;
@@ -159,8 +159,9 @@ public final class PhoneNotificationOverlay {
         paintCanvas(mc, mgr, cx, cy);
         uploadCanvas();
 
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         context.drawTexture(
-                RenderPipelines.GUI_TEXTURED,
                 TEXTURE_ID,
                 drawX,
                 drawY,
@@ -171,6 +172,7 @@ public final class PhoneNotificationOverlay {
                 drawW,
                 drawH
         );
+        RenderSystem.disableBlend();
     }
 
     public boolean handleClick(double mouseX, double mouseY) {
@@ -517,7 +519,7 @@ public final class PhoneNotificationOverlay {
         for (int y = 0; y < CANVAS_H; y++) {
             int row = y * CANVAS_W;
             for (int x = 0; x < CANVAS_W; x++) {
-                img.setColorArgb(x, y, src[row + x]);
+                img.setColor(x, y, Pixels.swapRedBlue(src[row + x]));
             }
         }
         gpuTexture.upload();

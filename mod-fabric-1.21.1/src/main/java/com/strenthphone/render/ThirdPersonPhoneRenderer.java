@@ -8,10 +8,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -81,7 +79,7 @@ public final class ThirdPersonPhoneRenderer {
     public static void renderInHand(
             HeldPhoneInfo held,
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             int light
     ) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -112,7 +110,7 @@ public final class ThirdPersonPhoneRenderer {
         renderPhoneMesh(matrices, queue, held.caseColor(), screenTex, light);
     }
 
-    public static void renderPlacedPhones(MatrixStack matrices, OrderedRenderCommandQueue queue, Vec3d camPos) {
+    public static void renderPlacedPhones(MatrixStack matrices, RenderQueue queue, Vec3d camPos) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.world == null || StrenthphoneClient.mesh() == null) {
             return;
@@ -166,7 +164,7 @@ public final class ThirdPersonPhoneRenderer {
 
     private static void renderSinglePlacedPhone(
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             double rx,
             double ry,
             double rz,
@@ -179,7 +177,7 @@ public final class ThirdPersonPhoneRenderer {
         matrices.translate(rx, ry, rz);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-modelYaw));
 
-        RenderLayer standLayer = RenderLayers.entityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer standLayer = RenderLayer.getEntityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, standLayer, (entry, consumer) -> {
             int darkMetal = 0xFF1E2128;
             emitBox(consumer, entry, -0.022f, 0.04f, -0.022f, 0.022f, 0.13f, 0.022f, darkMetal, light);
@@ -196,7 +194,7 @@ public final class ThirdPersonPhoneRenderer {
 
     private static void renderPhoneMesh(
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             int caseColor,
             Identifier screenTex,
             int light
@@ -205,7 +203,7 @@ public final class ThirdPersonPhoneRenderer {
         if (mesh == null) {
             return;
         }
-        RenderLayer bodyLayer = RenderLayers.entityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer bodyLayer = RenderLayer.getEntityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, bodyLayer, (entry, consumer) -> {
             for (PhoneModelMesh.Triangle tri : mesh.triangles()) {
                 if ("phone_screen".equals(tri.part()) || "Mat_Screen".equals(tri.material())) {
@@ -222,7 +220,7 @@ public final class ThirdPersonPhoneRenderer {
             }
         });
 
-        RenderLayer screenLayer = RenderLayers.beaconBeam(screenTex, false);
+        RenderLayer screenLayer = RenderLayer.getBeaconBeam(screenTex, false);
         queue.submitCustom(matrices, screenLayer, (entry, consumer) -> {
             int fullBright = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             float x0 = PhoneModelMesh.SCREEN_MIN_X;
@@ -230,10 +228,10 @@ public final class ThirdPersonPhoneRenderer {
             float y0 = PhoneModelMesh.SCREEN_MIN_Y;
             float y1 = PhoneModelMesh.SCREEN_MAX_Y;
             float z = PhoneModelMesh.SCREEN_Z + 0.0005f;
-            consumer.vertex(entry, x0, y1, z).color(0xFFFFFFFF).texture(0.0f, 0.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
-            consumer.vertex(entry, x0, y0, z).color(0xFFFFFFFF).texture(0.0f, 1.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
-            consumer.vertex(entry, x1, y0, z).color(0xFFFFFFFF).texture(1.0f, 1.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
-            consumer.vertex(entry, x1, y1, z).color(0xFFFFFFFF).texture(1.0f, 0.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x0, y1, z).color(0xFFFFFFFF).texture(0.0f, 0.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x0, y0, z).color(0xFFFFFFFF).texture(0.0f, 1.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x1, y0, z).color(0xFFFFFFFF).texture(1.0f, 1.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x1, y1, z).color(0xFFFFFFFF).texture(1.0f, 0.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
         });
     }
 

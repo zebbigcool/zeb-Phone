@@ -9,11 +9,9 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerSkinType;
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -32,7 +30,7 @@ public final class FirstPersonPhoneRenderer {
             PhoneScreen screen,
             boolean phoneRight,
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             int light
     ) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -74,7 +72,7 @@ public final class FirstPersonPhoneRenderer {
         }
 
         PhoneModelMesh mesh = StrenthphoneClient.mesh();
-        RenderLayer bodyLayer = RenderLayers.entityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer bodyLayer = RenderLayer.getEntityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, bodyLayer, (entry, consumer) -> {
             for (PhoneModelMesh.Triangle tri : mesh.triangles()) {
                 if ("phone_screen".equals(tri.part()) || "Mat_Screen".equals(tri.material())) {
@@ -91,7 +89,7 @@ public final class FirstPersonPhoneRenderer {
             }
         });
 
-        RenderLayer screenLayer = RenderLayers.beaconBeam(PhoneScreenCanvas.TEXTURE_ID, false);
+        RenderLayer screenLayer = RenderLayer.getBeaconBeam(PhoneScreenCanvas.TEXTURE_ID, false);
         queue.submitCustom(matrices, screenLayer, (entry, consumer) -> {
             int fullBright = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             float x0 = PhoneModelMesh.SCREEN_MIN_X;
@@ -99,10 +97,10 @@ public final class FirstPersonPhoneRenderer {
             float y0 = PhoneModelMesh.SCREEN_MIN_Y;
             float y1 = PhoneModelMesh.SCREEN_MAX_Y;
             float z = PhoneModelMesh.SCREEN_Z + 0.0004f;
-            consumer.vertex(entry, x0, y1, z).color(0xFFFFFFFF).texture(0.0f, 0.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
-            consumer.vertex(entry, x0, y0, z).color(0xFFFFFFFF).texture(0.0f, 1.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
-            consumer.vertex(entry, x1, y0, z).color(0xFFFFFFFF).texture(1.0f, 1.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
-            consumer.vertex(entry, x1, y1, z).color(0xFFFFFFFF).texture(1.0f, 0.0f).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x0, y1, z).color(0xFFFFFFFF).texture(0.0f, 0.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x0, y0, z).color(0xFFFFFFFF).texture(0.0f, 1.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x1, y0, z).color(0xFFFFFFFF).texture(1.0f, 1.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
+            consumer.vertex(entry, x1, y1, z).color(0xFFFFFFFF).texture(1.0f, 0.0f).overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0.0f, 0.0f, 1.0f);
         });
 
         if (landscape > 0.02f) {
@@ -203,7 +201,7 @@ public final class FirstPersonPhoneRenderer {
     private static void renderLandscapeGripHands(
             MinecraftClient mc,
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             int light,
             float landscape
     ) {
@@ -211,8 +209,8 @@ public final class FirstPersonPhoneRenderer {
         if (player == null) {
             return;
         }
-        Identifier skinTex = player.getSkin().body().texturePath();
-        boolean slim = player.getSkin().model() == PlayerSkinType.SLIM;
+        Identifier skinTex = player.getSkinTextures().texture();
+        boolean slim = player.getSkinTextures().model() == SkinTextures.Model.SLIM;
         float rawGrip = MathHelper.clamp((landscape - 0.08f) / 0.92f, 0.0f, 1.0f);
         float grip = rawGrip * rawGrip * (3.0f - 2.0f * rawGrip);
         if (grip <= 0.005f) {
@@ -220,7 +218,7 @@ public final class FirstPersonPhoneRenderer {
         }
         float slide = 1.0f - grip;
 
-        RenderLayer handLayer = RenderLayers.entityTranslucent(skinTex);
+        RenderLayer handLayer = RenderLayer.getEntityTranslucent(skinTex);
         queue.submitCustom(matrices, handLayer, (entry, consumer) -> {
             float armW = slim ? 0.056f : 0.066f;
             float armD = 0.062f;

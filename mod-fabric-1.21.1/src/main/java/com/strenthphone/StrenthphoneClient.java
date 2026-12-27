@@ -22,12 +22,15 @@ import com.strenthphone.render.PhoneModelMesh;
 import com.strenthphone.render.PhoneNotificationOverlay;
 import com.strenthphone.render.PhoneScreenCanvas;
 import com.strenthphone.render.TripodPreviewOverlay;
+import com.strenthphone.render.RenderQueue;
+import com.strenthphone.render.ThirdPersonPhoneRenderer;
 import com.strenthphone.ui.PhoneApp;
 import com.strenthphone.ui.PhoneNotificationManager;
 import com.strenthphone.ui.PhoneScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.texture.NativeImage;
@@ -43,7 +46,7 @@ public final class StrenthphoneClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Identifier WHITE_TEXTURE = Identifier.of(MOD_ID, "dynamic/white");
 
-    private static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
+    private static final String KEY_CATEGORY = "key.category.strenthphone.main";
 
     private static KeyBinding openPhoneKey;
     private static KeyBinding toggleMouseLockKey;
@@ -147,6 +150,13 @@ public final class StrenthphoneClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_V,
                 KEY_CATEGORY
         ));
+
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            if (context.matrixStack() != null && context.consumers() != null) {
+                ThirdPersonPhoneRenderer.renderPlacedPhones(
+                        context.matrixStack(), new RenderQueue(context.consumers()), context.camera().getPos());
+            }
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ensureWhiteTexture(client);
@@ -288,8 +298,8 @@ public final class StrenthphoneClient implements ClientModInitializer {
             return;
         }
         NativeImage image = new NativeImage(1, 1, false);
-        image.setColorArgb(0, 0, 0xFFFFFFFF);
-        NativeImageBackedTexture texture = new NativeImageBackedTexture(() -> "strenthphone_white", image);
+        image.setColor(0, 0, 0xFFFFFFFF);
+        NativeImageBackedTexture texture = new NativeImageBackedTexture(image);
         client.getTextureManager().registerTexture(WHITE_TEXTURE, texture);
         whiteTextureRegistered = true;
     }

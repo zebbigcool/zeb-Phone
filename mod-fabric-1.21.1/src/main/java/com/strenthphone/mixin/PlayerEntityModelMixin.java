@@ -7,29 +7,56 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityModel.class)
-public abstract class PlayerEntityModelMixin extends BipedEntityModel<PlayerEntityRenderState> {
+public abstract class PlayerEntityModelMixin<T extends LivingEntity> extends BipedEntityModel<T> {
+    @Shadow
+    @Final
+    public ModelPart leftSleeve;
+
+    @Shadow
+    @Final
+    public ModelPart rightSleeve;
+
     protected PlayerEntityModelMixin(ModelPart root) {
         super(root);
     }
 
-    @Inject(
-            method = "setAngles(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;)V",
-            at = @At("TAIL")
-    )
-    private void strenthphone$posePhoneArm(PlayerEntityRenderState state, CallbackInfo ci) {
+    @Inject(method = "setAngles(Lnet/minecraft/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+    private void strenthphone$posePhoneArm(
+            T entity,
+            float limbAngle,
+            float limbDistance,
+            float animationProgress,
+            float headYaw,
+            float headPitch,
+            CallbackInfo ci
+    ) {
+        strenthphone$poseArms(entity, animationProgress);
+        this.leftSleeve.copyTransform(this.leftArm);
+        this.rightSleeve.copyTransform(this.rightArm);
+    }
+
+    @Unique
+    private void strenthphone$poseArms(T entity, float animationProgress) {
         this.leftArm.yScale = 1.0f;
         this.rightArm.yScale = 1.0f;
+        // The first-person arm is posed through here with all-zero arguments; leave it alone.
+        if (animationProgress == 0.0f) {
+            return;
+        }
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (CameraAppState.selfiePassActive && mc.player != null && state.id == mc.player.getId()) {
+        if (CameraAppState.selfiePassActive && mc.player != null && entity.getId() == mc.player.getId()) {
             boolean phoneOnRight = mc.options != null && mc.options.getMainArm().getValue() == Arm.LEFT;
             ModelPart arm = phoneOnRight ? this.rightArm : this.leftArm;
 
@@ -63,7 +90,7 @@ public abstract class PlayerEntityModelMixin extends BipedEntityModel<PlayerEnti
             return;
         }
 
-        ThirdPersonPhoneRenderer.HeldPhoneInfo held = ThirdPersonPhoneRenderer.resolveHeldPhone(state.id, state.mainArm);
+        ThirdPersonPhoneRenderer.HeldPhoneInfo held = ThirdPersonPhoneRenderer.resolveHeldPhone(entity.getId(), entity.getMainArm());
         if (held == null) {
             return;
         }

@@ -512,22 +512,12 @@ public final class PhoneScreenCanvas {
                 int px = src[i];
                 if (force || prev[i] != px) {
                     prev[i] = px;
-                    abgr[i] = (px & 0xFF00FF00) | ((px & 0x00FF0000) >>> 16) | ((px & 0x000000FF) << 16);
+                    abgr[i] = Pixels.swapRedBlue(px);
+                    img.setColor(i % WIDTH, i / WIDTH, abgr[i]);
                     anyChanged = true;
                 }
             }
             if (anyChanged) {
-                long ptr = img.imageId();
-                if (ptr != 0L) {
-                    org.lwjgl.system.MemoryUtil.memIntBuffer(ptr, len).put(0, abgr, 0, len);
-                } else {
-                    for (int y = 0; y < HEIGHT; y++) {
-                        int row = y * WIDTH;
-                        for (int x = 0; x < WIDTH; x++) {
-                            img.setColorArgb(x, y, src[row + x]);
-                        }
-                    }
-                }
                 hasUploadedOnce = true;
                 gpuTexture.upload();
             }

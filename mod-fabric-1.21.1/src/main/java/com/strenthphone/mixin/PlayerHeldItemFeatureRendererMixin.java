@@ -4,16 +4,11 @@ import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.phone.CameraAppState;
 import com.strenthphone.render.ThirdPersonPhoneRenderer;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.PlayerHeldItemFeatureRenderer;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.render.entity.model.ModelWithArms;
-import net.minecraft.client.render.entity.model.ModelWithHead;
-import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
@@ -22,39 +17,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/** Hides the held item where the phone takes its place. */
 @Mixin(PlayerHeldItemFeatureRenderer.class)
-public abstract class PlayerHeldItemFeatureRendererMixin<S extends PlayerEntityRenderState, M extends EntityModel<S> & ModelWithArms<S> & ModelWithHead>
-        extends HeldItemFeatureRenderer<S, M> {
-    protected PlayerHeldItemFeatureRendererMixin(FeatureRendererContext<S, M> context) {
-        super(context);
-    }
-
-    @SuppressWarnings("unchecked")
+public abstract class PlayerHeldItemFeatureRendererMixin {
     @Inject(
-            method = "renderItem(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/render/item/ItemRenderState;Lnet/minecraft/item/ItemStack;Lnet/minecraft/util/Arm;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;I)V",
+            method = "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;Lnet/minecraft/util/Arm;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
             at = @At("HEAD"),
             cancellable = true
     )
-    private void strenthphone$renderThirdPersonPhoneOrHideSelfieItem(
-            PlayerEntityRenderState state,
-            ItemRenderState itemState,
+    private void strenthphone$hideItem(
+            LivingEntity entity,
             ItemStack stack,
+            ModelTransformationMode mode,
             Arm arm,
             MatrixStack matrices,
-            OrderedRenderCommandQueue orderedRenderCommandQueue,
+            VertexConsumerProvider vertexConsumers,
             int light,
             CallbackInfo ci
     ) {
-        ThirdPersonPhoneRenderer.HeldPhoneInfo held = ThirdPersonPhoneRenderer.resolveHeldPhone(state.id, state.mainArm);
-        if (held != null && held.landscape() > 0.001f && arm != held.phoneArm()) {
-            ci.cancel();
-            return;
-        }
-        if (held != null && arm == held.phoneArm()) {
-            matrices.push();
-            ((ModelWithArms<PlayerEntityRenderState>) this.getContextModel()).setArmAngle(state, arm, matrices);
-            ThirdPersonPhoneRenderer.renderInHand(held, matrices, orderedRenderCommandQueue, light);
-            matrices.pop();
+        ThirdPersonPhoneRenderer.HeldPhoneInfo held =
+                ThirdPersonPhoneRenderer.resolveHeldPhone(entity.getId(), entity.getMainArm());
+        if (held != null && (arm == held.phoneArm() || held.landscape() > 0.001f)) {
             ci.cancel();
             return;
         }
@@ -66,7 +49,7 @@ public abstract class PlayerHeldItemFeatureRendererMixin<S extends PlayerEntityR
             return;
         }
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || state.id != mc.player.getId() || !mc.player.isUsingItem()) {
+        if (mc.player == null || entity.getId() != mc.player.getId() || !mc.player.isUsingItem()) {
             return;
         }
         Arm usedArm = mc.player.getActiveHand() == Hand.MAIN_HAND

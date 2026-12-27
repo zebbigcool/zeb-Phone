@@ -23,22 +23,19 @@ public abstract class GameRendererMixin {
     private MinecraftClient client;
 
     @Shadow
-    public abstract void updateCamera(RenderTickCounter tickCounter);
-
-    @Shadow
     public abstract void renderWorld(RenderTickCounter tickCounter);
 
     @Unique
     private boolean strenthphone$inSelfiePass = false;
 
     @Inject(method = "getFov", at = @At("HEAD"), cancellable = true)
-    private void strenthphone$selfieFov(Camera camera, float tickProgress, boolean changingFov, CallbackInfoReturnable<Float> cir) {
+    private void strenthphone$selfieFov(Camera camera, float tickProgress, boolean changingFov, CallbackInfoReturnable<Double> cir) {
         if (CameraAppState.tripodPassActive) {
-            cir.setReturnValue(76.0f);
+            cir.setReturnValue(76.0);
             return;
         }
         if (CameraAppState.selfiePassActive) {
-            cir.setReturnValue(79.0f);
+            cir.setReturnValue(79.0);
         }
     }
 
@@ -59,7 +56,7 @@ public abstract class GameRendererMixin {
 
         Perspective prevPerspective = client.options.getPerspective();
         float prevBodyYaw = client.player.bodyYaw;
-        float prevLastBodyYaw = client.player.lastBodyYaw;
+        float prevLastBodyYaw = client.player.prevBodyYaw;
         strenthphone$inSelfiePass = true;
         if (runTripod) {
             CameraAppState.tripodPassActive = true;
@@ -71,21 +68,19 @@ public abstract class GameRendererMixin {
                 client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
             } else {
                 client.player.bodyYaw = client.player.headYaw;
-                client.player.lastBodyYaw = client.player.lastHeadYaw;
+                client.player.prevBodyYaw = client.player.prevHeadYaw;
                 client.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
             }
-            this.updateCamera(tickCounter);
             this.renderWorld(tickCounter);
         } finally {
             if (!runTripod) {
                 client.player.bodyYaw = prevBodyYaw;
-                client.player.lastBodyYaw = prevLastBodyYaw;
+                client.player.prevBodyYaw = prevLastBodyYaw;
             }
             client.options.setPerspective(prevPerspective);
             CameraAppState.tripodPassActive = false;
             CameraAppState.selfiePassActive = false;
             strenthphone$inSelfiePass = false;
-            this.updateCamera(tickCounter);
         }
     }
 
@@ -93,7 +88,7 @@ public abstract class GameRendererMixin {
             method = "renderWorld",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/WorldRenderer;render(Lnet/minecraft/client/util/memory/ObjectAllocator;Lnet/minecraft/client/render/RenderTickCounter;ZLnet/minecraft/client/render/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V",
+                    target = "Lnet/minecraft/client/render/WorldRenderer;render(Lnet/minecraft/client/render/RenderTickCounter;ZLnet/minecraft/client/render/Camera;Lnet/minecraft/client/render/GameRenderer;Lnet/minecraft/client/render/LightmapTextureManager;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
                     shift = At.Shift.AFTER
             ),
             cancellable = true

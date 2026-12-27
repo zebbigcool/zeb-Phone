@@ -2,11 +2,12 @@ package com.strenthphone.mixin;
 
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.render.FirstPersonPhoneRenderer;
+import com.strenthphone.render.RenderQueue;
 import com.strenthphone.ui.PhoneDevState;
 import com.strenthphone.ui.PhoneScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -23,7 +24,7 @@ public abstract class HeldItemRendererMixin {
     @Shadow
     private void renderArmHoldingItem(
             MatrixStack matrices,
-            OrderedRenderCommandQueue orderedRenderCommandQueue,
+            VertexConsumerProvider vertexConsumers,
             int light,
             float equipProgress,
             float swingProgress,
@@ -41,7 +42,7 @@ public abstract class HeldItemRendererMixin {
             ItemStack item,
             float equipProgress,
             MatrixStack matrices,
-            OrderedRenderCommandQueue orderedRenderCommandQueue,
+            VertexConsumerProvider vertexConsumers,
             int light,
             CallbackInfo ci
     ) {
@@ -59,7 +60,7 @@ public abstract class HeldItemRendererMixin {
                     float hide = Math.min(1.0f, landscape / 0.45f);
                     matrices.push();
                     matrices.translate(-side * 0.12f * landscape, -0.35f * hide, -0.08f * landscape);
-                    this.renderArmHoldingItem(matrices, orderedRenderCommandQueue, light, hide, 0.0f, mainArm);
+                    this.renderArmHoldingItem(matrices, vertexConsumers, light, hide, 0.0f, mainArm);
                     matrices.pop();
                 }
                 ci.cancel();
@@ -82,11 +83,11 @@ public abstract class HeldItemRendererMixin {
             matrices.translate(sideSign * (PhoneDevState.armX * (1.0f - landscape) - 0.12f * landscape),
                     PhoneDevState.armY * (1.0f - landscape) - 0.35f * hide,
                     PhoneDevState.armZ * (1.0f - landscape) - 0.08f * landscape);
-            this.renderArmHoldingItem(matrices, orderedRenderCommandQueue, light, equip, 0.0f, offhandArm);
+            this.renderArmHoldingItem(matrices, vertexConsumers, light, equip, 0.0f, offhandArm);
             matrices.pop();
         }
 
-        FirstPersonPhoneRenderer.render(phoneScreen, phoneRight, matrices, orderedRenderCommandQueue, light);
+        FirstPersonPhoneRenderer.render(phoneScreen, phoneRight, matrices, new RenderQueue(vertexConsumers), light);
         ci.cancel();
     }
 }

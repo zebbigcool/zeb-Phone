@@ -45,14 +45,12 @@ import com.strenthphone.render.SubwaySurfersRenderer;
 import com.strenthphone.render.TicTacToeRenderer;
 import com.strenthphone.render.TwemojiRegistry;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.StringHelper;
 import org.joml.Vector2f;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
@@ -251,6 +249,52 @@ public final class PhoneScreen extends Screen {
                 && messagesAppState.view == MessagesAppState.View.CHAT
                 && peerUsername != null
                 && peerUsername.equalsIgnoreCase(messagesAppState.activePeer);
+    }
+
+    private record Click(double x, double y, int button) {
+    }
+
+    private record KeyInput(int key, int scancode, int modifiers) {
+    }
+
+    private record CharInput(char chr, int modifiers) {
+        boolean isValidChar() {
+            return StringHelper.isValidChar(chr);
+        }
+
+        String asString() {
+            return String.valueOf(chr);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return mouseClicked(new Click(mouseX, mouseY, button), false);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return mouseDragged(new Click(mouseX, mouseY, button), deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return mouseReleased(new Click(mouseX, mouseY, button));
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return keyPressed(new KeyInput(keyCode, scanCode, modifiers));
+    }
+
+    @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        return keyReleased(new KeyInput(keyCode, scanCode, modifiers));
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        return charTyped(new CharInput(chr, modifiers));
     }
 
     @Override
@@ -1084,8 +1128,7 @@ public final class PhoneScreen extends Screen {
         return h;
     }
 
-    @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    private boolean mouseClicked(Click click, boolean doubled) {
         if (PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             if (handleDevPanelClick(click.x(), click.y(), isPhoneOnRight())) {
                 return true;
@@ -1102,7 +1145,7 @@ public final class PhoneScreen extends Screen {
             return true;
         }
         if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            return super.mouseClicked(click, doubled);
+            return super.mouseClicked(click.x(), click.y(), click.button());
         }
 
         boolean phoneRight = isPhoneOnRight();
@@ -1116,7 +1159,7 @@ public final class PhoneScreen extends Screen {
         float my = local.y;
 
         if (!isInsideScreen(mx, my)) {
-            return super.mouseClicked(click, doubled);
+            return super.mouseClicked(click.x(), click.y(), click.button());
         }
 
         if (!unlocked) {
@@ -1202,8 +1245,7 @@ public final class PhoneScreen extends Screen {
         return handleHomeClick(mx, my);
     }
 
-    @Override
-    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+    private boolean mouseDragged(Click click, double deltaX, double deltaY) {
         if (activeDevSlider >= 0 && PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             updateDevSliderFromMouse(activeDevSlider, click.x(), isPhoneOnRight());
             return true;
@@ -1338,11 +1380,10 @@ public final class PhoneScreen extends Screen {
             appDragTargetOffsetY = -draggedUp * 0.28f;
             return true;
         }
-        return super.mouseDragged(click, deltaX, deltaY);
+        return super.mouseDragged(click.x(), click.y(), click.button(), deltaX, deltaY);
     }
 
-    @Override
-    public boolean mouseReleased(Click click) {
+    private boolean mouseReleased(Click click) {
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             slitherMouseHeld = false;
         }
@@ -1486,7 +1527,7 @@ public final class PhoneScreen extends Screen {
             canvasDirty = true;
             return true;
         }
-        return super.mouseReleased(click);
+        return super.mouseReleased(click.x(), click.y(), click.button());
     }
 
     @Override
@@ -4565,17 +4606,15 @@ public final class PhoneScreen extends Screen {
         return true;
     }
 
-    @Override
-    public boolean keyReleased(KeyInput input) {
+    private boolean keyReleased(KeyInput input) {
         if (input.key() == GLFW.GLFW_KEY_SPACE && slitherSpaceHeld) {
             slitherSpaceHeld = false;
             return true;
         }
-        return super.keyReleased(input);
+        return super.keyReleased(input.key(), input.scancode(), input.modifiers());
     }
 
-    @Override
-    public boolean keyPressed(KeyInput input) {
+    private boolean keyPressed(KeyInput input) {
         if (isSlitherOpen() && input.key() == GLFW.GLFW_KEY_ESCAPE) {
             closeActiveApp();
             return true;
@@ -5025,20 +5064,20 @@ public final class PhoneScreen extends Screen {
                 searchActive = false;
                 return true;
             }
-        } else if (StrenthphoneClient.answerCallKey().matchesKey(input)
+        } else if (StrenthphoneClient.answerCallKey().matchesKey(input.key(), input.scancode())
                 && (StrenthphoneClient.notifications().acceptIncomingCall(MinecraftClient.getInstance())
                 || StrenthphoneClient.notifications().acceptGameInvite(MinecraftClient.getInstance()))) {
             return true;
-        } else if (StrenthphoneClient.declineCallKey().matchesKey(input)
+        } else if (StrenthphoneClient.declineCallKey().matchesKey(input.key(), input.scancode())
                 && (StrenthphoneClient.notifications().declineIncomingCall()
                 || StrenthphoneClient.notifications().declineGameInvite())) {
             return true;
-        } else if (StrenthphoneClient.toggleMouseLockKey().matchesKey(input)) {
+        } else if (StrenthphoneClient.toggleMouseLockKey().matchesKey(input.key(), input.scancode())) {
             pinningToHud = true;
             StrenthphoneClient.pinPhone(this);
             MinecraftClient.getInstance().setScreen(null);
             return true;
-        } else if (StrenthphoneClient.openPhoneKey().matchesKey(input)) {
+        } else if (StrenthphoneClient.openPhoneKey().matchesKey(input.key(), input.scancode())) {
             if (activeApp == null && switcherState.open) {
                 switcherState.close();
                 canvasDirty = true;
@@ -5047,11 +5086,10 @@ public final class PhoneScreen extends Screen {
             beginClose();
             return true;
         }
-        return super.keyPressed(input);
+        return super.keyPressed(input.key(), input.scancode(), input.modifiers());
     }
 
-    @Override
-    public boolean charTyped(CharInput input) {
+    private boolean charTyped(CharInput input) {
         if (unlocked && activeApp == PhoneApp.CONTACTS && contactsAppState.view == ContactsAppState.View.ADD_REQUEST
                 && input.isValidChar() && contactsAppState.addUsernameInput.length() < 16) {
             String s = input.asString();
@@ -5136,7 +5174,7 @@ public final class PhoneScreen extends Screen {
             searchQuery += input.asString();
             return true;
         }
-        return super.charTyped(input);
+        return super.charTyped(input.chr(), input.modifiers());
     }
 
     public float getEasedOpenProgress() {
