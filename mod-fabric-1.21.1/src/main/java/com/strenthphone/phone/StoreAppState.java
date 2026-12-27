@@ -196,17 +196,6 @@ public final class StoreAppState {
                     "slither around online with players and bots",
                     new Color(0x00, 0xD9, 0xFF),
                     new Color(0x00, 0xC8, 0x7A)
-            ),
-            new StoreListing(
-                    PhoneApp.ROBLOX,
-                    "opens in your browser",
-                    "Games",
-                    "-",
-                    "-",
-                    "0 MB",
-                    "Opens roblox.com in your web browser. Use Google Chrome for Play in browser. Not made by or affiliated with Roblox.",
-                    new Color(0x6C, 0x5C, 0xE7),
-                    new Color(0x3A, 0x2A, 0xAB)
             )
     );
 
