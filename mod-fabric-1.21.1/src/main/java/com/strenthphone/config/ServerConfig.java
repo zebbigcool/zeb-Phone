@@ -14,9 +14,11 @@ import java.util.Locale;
 
 /**
  * Which relay server the phone talks to, read once from config/strenthphone-server.json.
- * An empty serverUrl means the original Strength Phone servers.
+ * An empty serverUrl means this build's own server.
  */
 public final class ServerConfig {
+    /** Used when serverUrl is left empty, so players need no setup. */
+    private static final String DEFAULT_URL = "https://duke-zebphone.duckdns.org";
     private static final String OFFICIAL_URL = "https://api.legacy-mc.xyz";
     /** Used when the file is broken, so a mistake never sends data to a server you did not pick. */
     private static final String UNUSABLE_URL = "https://invalid.invalid";
@@ -49,7 +51,7 @@ public final class ServerConfig {
             url = UNUSABLE_URL;
         }
         DATA = data;
-        CUSTOM_URL = url;
+        CUSTOM_URL = url.isEmpty() ? DEFAULT_URL : url;
     }
 
     private ServerConfig() {
