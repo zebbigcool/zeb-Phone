@@ -19,7 +19,8 @@ public enum PhoneApp {
     MINE_SLITHER("MineSlither", "slither", false, 0),
     STORE("App Store", "store", true, 0),
     SETTINGS("Settings", "settings", true, 0),
-    MESSAGES("Messages", "messages", true, 0);
+    MESSAGES("Messages", "messages", true, 0),
+    ROBLOX("Roblox", "roblox", false, 0);
 
     private final String label;
     private final Identifier icon;

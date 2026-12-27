@@ -50,6 +50,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Util;
 import net.minecraft.util.StringHelper;
 import org.joml.Vector2f;
 import org.lwjgl.PointerBuffer;
@@ -800,6 +801,10 @@ public final class PhoneScreen extends Screen {
     }
 
     private void launchApp(PhoneApp app, float ox, float oy, float oSize) {
+        if (app == PhoneApp.ROBLOX) {
+            openRobloxInBrowser();
+            return;
+        }
         if (activeApp == app && appOpenTarget > 0.5f) {
             return;
         }
@@ -847,6 +852,18 @@ public final class PhoneScreen extends Screen {
         appOpenTarget = 1.0f;
         appOpenVelocity = Math.max(appOpenVelocity, 1.8f);
         canvasDirty = true;
+    }
+
+    /**
+     * Roblox runs in the player's own browser: they sign in on roblox.com themselves,
+     * so the mod never sees the account and ships none of Roblox's files.
+     */
+    private void openRobloxInBrowser() {
+        Util.getOperatingSystem().open("https://www.roblox.com/home");
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player != null) {
+            mc.player.sendMessage(Text.literal("Opening Roblox in your browser..."), false);
+        }
     }
 
     private void closeActiveApp() {

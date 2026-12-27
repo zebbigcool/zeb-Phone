@@ -327,7 +327,7 @@ public final class PhoneConfig {
     }
 
     public boolean isOptionalApp(PhoneApp app) {
-        return app == PhoneApp.SUBWAY_SURFERS || app == PhoneApp.FLAPPY_CRAFT || app == PhoneApp.TIC_TAC_TOE || app == PhoneApp.MINE_SLITHER;
+        return app == PhoneApp.SUBWAY_SURFERS || app == PhoneApp.FLAPPY_CRAFT || app == PhoneApp.TIC_TAC_TOE || app == PhoneApp.MINE_SLITHER || app == PhoneApp.ROBLOX;
     }
 
     public boolean canUninstall(PhoneApp app) {
