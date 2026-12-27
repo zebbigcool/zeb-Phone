@@ -24,6 +24,10 @@ jobs:
             echo "JAR $jar"
             javap -p -s -classpath "$jar" $(cat ../.github/probe.txt)
           fi
+      - name: Run the game
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick >/dev/null
+          bash .github/e2e/run.sh mod-fabric-1.21.1
       - uses: actions/upload-artifact@v4
         with:
           name: mod-fabric-1.21.1
