@@ -23,6 +23,7 @@ public final class IdentityKeyStore {
         public String x25519Pub;
         public String x25519Priv;
         public String accessToken;
+        public String sessionServer;
         public long tokenExpiresAt;
         public String cachedUsername;
         public String syncedPrivacyMode;
@@ -158,6 +159,7 @@ public final class IdentityKeyStore {
             return;
         }
         id.accessToken = accessToken;
+        id.sessionServer = com.strenthphone.config.ServerConfig.baseUrl();
         id.tokenExpiresAt = tokenExpiresAt;
         id.cachedUsername = username;
         if (privacyMode != null) {

@@ -112,7 +112,7 @@ public final class RelayTransport {
         try {
             return sendViaClient(directClient, method, uri, headers, body, timeoutMs);
         } catch (IOException primaryError) {
-            if (host == null || !shouldRetryWithDoh(primaryError)) {
+            if (host == null || com.strenthphone.config.ServerConfig.isCustom() || !shouldRetryWithDoh(primaryError)) {
                 throw primaryError;
             }
             List<String> candidates = resolveAllViaDoh(host);
@@ -145,7 +145,7 @@ public final class RelayTransport {
                 .whenComplete((ws, err) -> {
                     if (err != null || ws == null) {
                         Throwable cause = err != null && err.getCause() != null ? err.getCause() : err;
-                        if (host != null && cause != null && shouldRetryWithDoh(cause)) {
+                        if (host != null && cause != null && !com.strenthphone.config.ServerConfig.isCustom() && shouldRetryWithDoh(cause)) {
                             List<String> candidates = resolveAllViaDoh(host);
                             if (!candidates.isEmpty()) {
                                 connectPinnedWebSocket(uri, host, candidates, handler);
@@ -183,6 +183,9 @@ public final class RelayTransport {
     private static HttpResult sendViaClient(HttpClient client, String method, URI uri, Map<String, String> headers, byte[] body, int timeoutMs) throws IOException {
         try {
             HttpRequest.Builder b = HttpRequest.newBuilder(uri).timeout(Duration.ofMillis(timeoutMs));
+            if ("http".equalsIgnoreCase(uri.getScheme())) {
+                b.version(HttpClient.Version.HTTP_1_1); // no h2c upgrade on local test servers
+            }
             if (headers != null) {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     b.header(entry.getKey(), entry.getValue());

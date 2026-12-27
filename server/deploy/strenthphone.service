@@ -1,0 +1,18 @@
+[Unit]
+Description=Strength Phone relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=strenthphone
+WorkingDirectory=/opt/strenthphone
+EnvironmentFile=/etc/strenthphone.env
+ExecStart=/usr/bin/node /opt/strenthphone/server.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=strenthphone
+
+[Install]
+WantedBy=multi-user.target

@@ -8,6 +8,11 @@ Open source client side Minecraft Fabric mod for **Strength Phone**.
 - `strenthPhone26.2` — Minecraft **26.2** (Java 25)
 - `strenthPhone26.3` — Minecraft **26.3** (Java 25)
 
+## Changes in this fork
+- Self-hosted server support: see [server/README.md](server/README.md).
+- `server/` is an unofficial relay server written from the client code.
+- GitHub Actions workflow that builds every module.
+
 ## Building From Source
 ```bash
 cd mod-fabric

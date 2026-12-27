@@ -198,7 +198,7 @@ final class CallMedia implements AutoCloseable {
                         continue;
                     }
                     URI uri = URI.create(url.replaceFirst("^turns?:", "https://"));
-                    if (!"turn.cloudflare.com".equalsIgnoreCase(uri.getHost())) {
+                    if (!com.strenthphone.config.ServerConfig.isTurnHostAllowed(uri.getHost())) {
                         continue;
                     }
                     int port = uri.getPort() < 0 ? (secure ? 5349 : 3478) : uri.getPort();

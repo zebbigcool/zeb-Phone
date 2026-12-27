@@ -9,6 +9,7 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.authlib.yggdrasil.YggdrasilEnvironment;
 import com.mojang.authlib.yggdrasil.response.KeyPairResponse;
 import com.strenthphone.StrenthphoneClient;
+import com.strenthphone.config.ServerConfig;
 import com.strenthphone.phone.FaceTimeAppState;
 import com.strenthphone.phone.MessagesDataStore;
 import com.strenthphone.phone.MineTokAppState;
@@ -178,6 +179,9 @@ public final class RelayClient {
     }
 
     public String wsBaseUrl() {
+        if (ServerConfig.isCustom()) {
+            return ServerConfig.wsBaseUrl();
+        }
         return usingFallbackEndpoint ? "wss://strenthphone-api.strenthphone.workers.dev" : "wss://api.legacy-mc.xyz";
     }
 
@@ -269,6 +273,10 @@ public final class RelayClient {
         if (now + 3_600_000L >= id.tokenExpiresAt) {
             return false;
         }
+        String tokenServer = id.sessionServer == null ? "https://api.legacy-mc.xyz" : id.sessionServer;
+        if (!tokenServer.equals(ServerConfig.baseUrl())) {
+            return false;
+        }
         if (id.cachedUsername == null || !id.cachedUsername.equalsIgnoreCase(username)) {
             return false;
         }
@@ -351,12 +359,15 @@ public final class RelayClient {
             }
             JsonObject challenge = challengeResp.statusCode() >= 200 && challengeResp.statusCode() < 300
                     ? parseObject(challengeResp.bodyText()) : null;
-            if (challenge == null || !challenge.has("serverId") || !challenge.has("challengeToken")) {
+            if (challenge == null || !challenge.has("serverId") || !challenge.has("challengeToken")
+                    || (ServerConfig.isCustom() && !challenge.has("nonce"))) {
                 connectionStatus = "Relay unreachable";
                 scheduleBackoff(30_000L);
                 return false;
             }
-            String serverId = challenge.get("serverId").getAsString();
+            String serverId = ServerConfig.isCustom()
+                    ? ServerConfig.serverIdFor(challenge.get("nonce").getAsString())
+                    : challenge.get("serverId").getAsString();
             String challengeToken = challenge.get("challengeToken").getAsString();
 
             IdentityKeyStore.LocalIdentity id = identityStore.getOrCreateIdentity(cleanUuid);
@@ -373,7 +384,7 @@ public final class RelayClient {
             body.addProperty("x25519Pub", id.x25519Pub);
             body.addProperty("signature", signature);
             JsonObject proof = null;
-            if (challenge.has("profileProofVersion") && challenge.get("profileProofVersion").getAsInt() == 1) {
+            if (!ServerConfig.isCustom() && challenge.has("profileProofVersion") && challenge.get("profileProofVersion").getAsInt() == 1) {
                 try {
                     proof = createProfileProof(mc, id, challengeToken, cleanUuid);
                 } catch (Exception e) {
@@ -3014,10 +3025,16 @@ public final class RelayClient {
     }
 
     public String baseUrl() {
+        if (ServerConfig.isCustom()) {
+            return ServerConfig.baseUrl();
+        }
         return usingFallbackEndpoint ? FALLBACK_BASE_URL : PRIMARY_BASE_URL;
     }
 
     private String wsUrl() {
+        if (ServerConfig.isCustom()) {
+            return ServerConfig.wsBaseUrl() + "/v1/ws";
+        }
         return usingFallbackEndpoint ? FALLBACK_WS_URL : PRIMARY_WS_URL;
     }
 
@@ -3043,7 +3060,7 @@ public final class RelayClient {
     }
 
     private String alternateRelayUrl(String url) {
-        if (url == null) {
+        if (url == null || ServerConfig.isCustom()) {
             return null;
         }
         if (url.startsWith(PRIMARY_BASE_URL)) {
