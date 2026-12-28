@@ -120,7 +120,7 @@ public final class PlayerAvatarCache {
             conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
             conn.setConnectTimeout(4500);
             conn.setReadTimeout(4500);
-            conn.setRequestProperty("User-Agent", "StrenthphoneMod/0.1");
+            conn.setRequestProperty("User-Agent", "ZebPhone/0.1");
             if (conn.getResponseCode() == 200) {
                 try (InputStream is = conn.getInputStream()) {
                     return ImageIO.read(is);
@@ -146,7 +146,7 @@ public final class PlayerAvatarCache {
                 HttpURLConnection conn = (HttpURLConnection) uri.toURL().openConnection();
                 conn.setConnectTimeout(4000);
                 conn.setReadTimeout(4000);
-                conn.setRequestProperty("User-Agent", "StrenthphoneMod/0.1");
+                conn.setRequestProperty("User-Agent", "ZebPhone/0.1");
                 if (conn.getResponseCode() == 200) {
                     try (InputStream is = conn.getInputStream()) {
                         BufferedImage loaded = ImageIO.read(is);

@@ -377,7 +377,7 @@ public final class AppStoreRenderer {
         int colW = (w - 44) / 4;
         String[] headers = new String[] {item.ratingCount() + " RATINGS", "CATEGORY", "SIZE", "PLATFORM"};
         String[] values = new String[] {item.rating(), item.category(), item.sizeLabel(), "1.21+"};
-        String[] subs = new String[] {"Included", "Strenthphone", "Local", "Fabric"};
+        String[] subs = new String[] {"Included", "Zeb Phone", "Local", "Fabric"};
         for (int i = 0; i < 4; i++) {
             float cx = 22.0f + i * colW + colW * 0.5f;
             drawCenteredText(g, headers[i], fontBold11, cx, 276.0f, TEXT_SECONDARY);

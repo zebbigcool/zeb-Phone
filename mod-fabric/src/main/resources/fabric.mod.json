@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "strenthphone",
   "version": "${version}",
-  "name": "Strenthphone",
+  "name": "Zeb Phone",
   "description": "In-game 3D smartphone for cross-server encrypted chat, voice, and video calls.",
   "authors": [
     "Mika"

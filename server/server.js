@@ -778,7 +778,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 }
 
 server.listen(PORT, HOST, () => {
-  console.log(`Strength Phone relay on ${HOST}:${server.address().port}, data in ${DATA_DIR}`);
+  console.log(`Zeb Phone relay on ${HOST}:${server.address().port}, data in ${DATA_DIR}`);
   if (!ALLOWED.size) console.log('ALLOWED_PLAYERS is empty: any Minecraft account can sign in.');
   if (!env.TURN_HOST || !env.TURN_SECRET) console.log('TURN_HOST/TURN_SECRET not set: calls are disabled.');
 });

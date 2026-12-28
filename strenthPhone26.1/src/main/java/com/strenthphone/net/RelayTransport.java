@@ -266,7 +266,7 @@ public final class RelayTransport {
                 }
             }
             if (!hasUserAgent) {
-                req.append("User-Agent: Strenthphone/0.1\r\n");
+                req.append("User-Agent: ZebPhone/0.1\r\n");
             }
             if (body != null) {
                 req.append("Content-Length: ").append(body.length).append("\r\n");

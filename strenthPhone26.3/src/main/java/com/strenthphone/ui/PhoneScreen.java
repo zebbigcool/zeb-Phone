@@ -186,7 +186,7 @@ public final class PhoneScreen extends Screen {
     private PhoneApp confirmRemoveApp = null;
 
     public PhoneScreen() {
-        super(Component.literal("Strenthphone"));
+        super(Component.literal("Zeb Phone"));
         PhoneConfig cfg = StrenthphoneClient.config();
         this.unlocked = cfg.isUnlockedOnOpen();
         this.unlockProgress = this.unlocked ? 1.0f : 0.0f;
@@ -5369,13 +5369,13 @@ public final class PhoneScreen extends Screen {
         if (mouseY >= btnY && mouseY <= btnY + 18) {
             if (mouseX >= px + 8 && mouseX <= px + 8 + btnW) {
                 String report = PhoneDevState.formatReport();
-                StrenthphoneClient.LOGGER.info("[Strenthphone Dev] {}", report);
+                StrenthphoneClient.LOGGER.info("[Zeb Phone Dev] {}", report);
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.keyboardHandler != null) {
                     mc.keyboardHandler.setClipboard(report);
                 }
                 if (mc.gui != null) {
-                    mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Strenthphone] " + report));
+                    mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Zeb Phone] " + report));
                 }
                 printFlash = 1.6f;
                 return true;

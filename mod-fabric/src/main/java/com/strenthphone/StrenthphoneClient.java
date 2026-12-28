@@ -280,7 +280,7 @@ public final class StrenthphoneClient implements ClientModInitializer {
             }
         });
 
-        LOGGER.info("Strenthphone initialized with {} mesh triangles", mesh.triangles().size());
+        LOGGER.info("Zeb Phone initialized with {} mesh triangles", mesh.triangles().size());
     }
 
     private static void ensureWhiteTexture(MinecraftClient client) {

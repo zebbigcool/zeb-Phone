@@ -1,5 +1,5 @@
 [Unit]
-Description=Strength Phone relay
+Description=Zeb Phone relay
 After=network-online.target
 Wants=network-online.target
 

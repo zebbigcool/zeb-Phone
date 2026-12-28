@@ -44,7 +44,7 @@ jobs:
           mkdir ../out
           jar=$(ls build/libs/*.jar | grep -v -- -sources)
           v=$([ "$GITHUB_REF_TYPE" = tag ] && echo "${GITHUB_REF_NAME#v}" || echo test)
-          cp "$jar" "../out/strenthphone-$v-mc${{ matrix.mc }}.jar"
+          cp "$jar" "../out/zebphone-$v-mc${{ matrix.mc }}.jar"
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.mc }}

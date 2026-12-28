@@ -1,4 +1,4 @@
-# Running your own Strength Phone server
+# Running your own Zeb Phone server
 
 This is an unofficial server written from the mod's client code. It is separate from your
 Minecraft server: nothing gets installed there, and the mod stays client side only.

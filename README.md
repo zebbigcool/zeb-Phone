@@ -1,6 +1,6 @@
-﻿# Strength Phone source code
+﻿# Zeb Phone source code
 
-Open source client side Minecraft Fabric mod for **Strength Phone**.
+Open source client side Minecraft Fabric mod for **Zeb Phone**, based on Strength Phone.
 
 ## Modules
 - `mod-fabric` — Minecraft **1.21.11** (Yarn mappings, Java 21)
