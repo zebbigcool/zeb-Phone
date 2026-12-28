@@ -3,7 +3,7 @@ package com.strenthphone.render;
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.net.GroupCallMedia;
 import com.strenthphone.phone.FaceTimeAppState;
-import com.strenthphone.phone.PhoneApp;
+import com.strenthphone.ui.PhoneApp;
 import com.strenthphone.phone.PhoneAppState;
 
 import java.awt.*;
