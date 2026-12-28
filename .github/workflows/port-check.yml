@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         module: [mod-fabric-1.21.1, mod-fabric-1.21.3, mod-fabric-1.21.4, mod-fabric-1.21.5, mod-fabric-1.21.8, mod-fabric-1.21.10]
     steps:
@@ -16,20 +17,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Build
         working-directory: ${{ matrix.module }}
-        run: bash gradlew build --no-daemon
-      # Prints the signatures of the Minecraft classes named in probe.txt.
-      - name: Probe
-        if: always()
-        run: |
-          [ -f probe.txt ] || exit 0
-          mc=$(sed -n 's/^minecraft_version=//p' ${{ matrix.module }}/gradle.properties)
-          jar=$(find ~/.gradle ${{ matrix.module }}/.gradle -name 'minecraft*.jar' -path "*$mc-*yarn*" ! -name '*sources*' | head -1)
-          javap -p -s -cp "$jar" $(cat probe.txt) || true
-          echo CODE
-          r=net.minecraft.client.render
-          javap -p -c -cp "$jar" $r.GameRenderer $r.entity.feature.HeldItemFeatureRenderer $r.entity.feature.PlayerHeldItemFeatureRenderer | grep -E '^  [^ ].*[(]|invoke|ifne|ifeq|return|^[a-z].*class' || true
+        run: bash gradlew build --no-daemon || (sleep 90 && bash gradlew build --no-daemon) || (sleep 240 && bash gradlew build --no-daemon)
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}

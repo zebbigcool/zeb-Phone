@@ -3,10 +3,18 @@
 Open source client side Minecraft Fabric mod for **Zeb Phone**, based on Strength Phone.
 
 ## Modules
+- `mod-fabric-1.21.1` — Minecraft **1.21.1** (Yarn mappings, Java 21)
+- `mod-fabric-1.21.3` — **1.21.2–1.21.3**
+- `mod-fabric-1.21.4` — **1.21.4**
+- `mod-fabric-1.21.5` — **1.21.5**
+- `mod-fabric-1.21.8` — **1.21.6–1.21.8**
+- `mod-fabric-1.21.10` — **1.21.9–1.21.10**
 - `mod-fabric` — Minecraft **1.21.11** (Yarn mappings, Java 21)
 - `strenthPhone26.1` — Minecraft **26.1** (Java 25)
 - `strenthPhone26.2` — Minecraft **26.2** (Java 25)
 - `strenthPhone26.3` — Minecraft **26.3** (Java 25)
+
+The 1.21.2–1.21.10 folders hold only the files that differ; `overlay.gradle` builds them on top of `mod-fabric-1.21.1` or `mod-fabric`.
 
 ## Changes in this fork
 - Self-hosted server support: see [server/README.md](server/README.md).

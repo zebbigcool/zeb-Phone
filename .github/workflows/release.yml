@@ -30,18 +30,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix: ${{ fromJSON(needs.find.outputs.matrix) }}
+      max-parallel: 3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+          cache: gradle
       - name: Build
         working-directory: ${{ matrix.module }}
         run: |
           version=""
           if [ "$GITHUB_REF_TYPE" = tag ]; then version="-Pmod_version=${GITHUB_REF_NAME#v}"; fi
-          bash gradlew build --no-daemon $version
+          bash gradlew build --no-daemon $version || (sleep 90 && bash gradlew build --no-daemon $version) || (sleep 240 && bash gradlew build --no-daemon $version)
           mkdir ../out
           jar=$(ls build/libs/*.jar | grep -v -- -sources)
           v=$([ "$GITHUB_REF_TYPE" = tag ] && echo "${GITHUB_REF_NAME#v}" || echo test)
