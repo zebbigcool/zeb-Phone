@@ -1125,7 +1125,12 @@ public final class PhoneScreen extends Screen {
                 }
             }
         }
+        h = 31 * h + com.strenthphone.render.CallPip.stateHash(pipOpenApp());
         return h;
+    }
+
+    private PhoneApp pipOpenApp() {
+        return activeApp != null && appOpenTarget > 0.5f ? activeApp : null;
     }
 
     private boolean mouseClicked(Click click, boolean doubled) {
@@ -1183,6 +1188,11 @@ public final class PhoneScreen extends Screen {
                 unlockDragTarget = unlockProgress;
                 return true;
             }
+            return true;
+        }
+
+        if (!isSlitherOpen() && com.strenthphone.render.CallPip.press(mx, my, pipOpenApp())) {
+            canvasDirty = true;
             return true;
         }
 
@@ -1255,6 +1265,12 @@ public final class PhoneScreen extends Screen {
             rotateLastMouseX = click.x();
             inspectYaw += (float) (dx * 0.65);
             targetYaw = inspectYaw;
+            return true;
+        }
+        if (com.strenthphone.render.CallPip.dragging()) {
+            Vector2f pip = FirstPersonPhoneRenderer.raycastMouseToCanvas(click.x(), click.y(), this.width, this.height);
+            com.strenthphone.render.CallPip.drag(pip.x, pip.y);
+            canvasDirty = true;
             return true;
         }
         if (activeApp == PhoneApp.SUBWAY_SURFERS && subwaySwiping && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
@@ -1386,6 +1402,19 @@ public final class PhoneScreen extends Screen {
     private boolean mouseReleased(Click click) {
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             slitherMouseHeld = false;
+        }
+        if (com.strenthphone.render.CallPip.dragging()) {
+            var tap = com.strenthphone.render.CallPip.release();
+            if (tap == com.strenthphone.render.CallPip.Tap.FACETIME) {
+                launchApp(PhoneApp.VIDEO, com.strenthphone.render.CallPip.left(), com.strenthphone.render.CallPip.top(),
+                        com.strenthphone.render.CallPip.width());
+                appOpenTarget = 1.0f;
+            } else if (tap == com.strenthphone.render.CallPip.Tap.PHONE) {
+                launchApp(PhoneApp.PHONE, 24.0f, 14.0f, 80.0f);
+                appOpenTarget = 1.0f;
+            }
+            canvasDirty = true;
+            return true;
         }
         if (activeDevSlider >= 0 && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             activeDevSlider = -1;

@@ -480,6 +480,10 @@ public final class PhoneScreenCanvas {
             g.setComposite(AlphaComposite.SrcOver);
         }
 
+        if (unlocked && unlockProgress > 0.98f && activeApp != PhoneApp.MINE_SLITHER) {
+            CallPip.draw(g, activeApp != null && appOpenProgress >= 0.5f ? activeApp : null);
+        }
+
         if (unlockProgress < 0.99f) {
             renderLockScreen(g, mx, my, wp, unlockProgress, draggingUnlock, flashlightOn, animTime);
         }
