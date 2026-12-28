@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.strenthphone.mixin.mcef",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CefUtilMixin",
+    "MCEFSettingsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,35 @@
+name: Browser test build
+on:
+  push:
+    branches: ['browser-*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Build
+        working-directory: mod-fabric-1.21.1-browser
+        run: bash gradlew build --no-daemon || (sleep 90 && bash gradlew build --no-daemon)
+      - name: Check the nested browser library
+        working-directory: mod-fabric-1.21.1-browser/build/libs
+        run: |
+          jar=$(ls *.jar | grep -v sources | head -1)
+          ls -l "$jar"
+          mkdir /tmp/j /tmp/m && unzip -q "$jar" -d /tmp/j
+          echo "NESTED $(ls /tmp/j/META-INF/jars)"
+          unzip -q /tmp/j/META-INF/jars/*mcef*.jar -d /tmp/m
+          grep -c . /tmp/m/META-INF/MANIFEST.MF
+          echo "CHECK commit: $(grep -i java-cef-commit /tmp/m/META-INF/MANIFEST.MF)"
+          echo "CHECK deps: $(grep -A6 '"depends"' /tmp/m/fabric.mod.json | tr -d '\n')"
+          javap -c -p -cp /tmp/m com.cinemamod.mcef.CefUtil | grep -E 'boolean init\(|disable-web-security' | sed 's/^/CHECK /'
+          javap -p -cp /tmp/m com.cinemamod.mcef.MCEFSettings | grep getUserAgent | sed 's/^/CHECK /'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zebphone-1.21.1-browser
+          path: mod-fabric-1.21.1-browser/build/libs/*.jar
