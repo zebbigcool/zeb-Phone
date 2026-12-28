@@ -139,7 +139,7 @@ final class CallMedia implements AutoCloseable {
             }
         } catch (Exception e) {
             if (!closed) {
-                StrenthphoneClient.LOGGER.warn("Call media disconnected: {}", e.getClass().getSimpleName());
+                StrenthphoneClient.LOGGER.warn("Call media disconnected: {} {}", e.getClass().getSimpleName(), e.getMessage());
                 failed.accept(e instanceof IOException && e.getMessage() != null && e.getMessage().startsWith("Peer")
                         ? "Peer media unavailable" : "Media relay unavailable");
             }

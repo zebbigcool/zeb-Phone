@@ -200,7 +200,9 @@ public final class MineTokVideo {
                 if (audioOut != null && !Files.exists(audioOut)) {
                     byte[] audio = new byte[audioLen];
                     raf.readFully(audio);
-                    Files.write(audioOut, audio);
+                    Path part = Files.createTempFile(audioOut.getParent(), "audio", ".part");
+                    Files.write(part, audio);
+                    Files.move(part, audioOut, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 } else {
                     raf.skipBytes(audioLen);
                 }

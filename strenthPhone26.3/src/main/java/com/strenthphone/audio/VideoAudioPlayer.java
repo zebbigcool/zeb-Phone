@@ -123,6 +123,10 @@ public final class VideoAudioPlayer {
         }
         Path audioPath = audioPathFor(videoPath);
         if (!audioPath.equals(loadedAudioPath)) {
+            if (!Files.exists(audioPath)) {
+                stop();
+                return;
+            }
             stop();
             loadedAudioPath = audioPath;
             decodedPcm = null;
