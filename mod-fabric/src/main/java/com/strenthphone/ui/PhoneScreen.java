@@ -1548,6 +1548,14 @@ public final class PhoneScreen extends PhoneInputScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        com.strenthphone.render.ExtraApp scrolled = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (unlocked && scrolled != null) {
+            Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(mouseX, mouseY, this.width, this.height);
+            if (isInsideScreen(local.x, local.y) && scrolled.scroll(local.x, local.y, verticalAmount)) {
+                canvasDirty = true;
+                return true;
+            }
+        }
         if (unlocked && appOpenTarget > 0.5f && activeApp == PhoneApp.SETTINGS
                 && settingsAppState.page == SettingsAppState.Page.WALLPAPER_GALLERY) {
             Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(mouseX, mouseY, this.width, this.height);
@@ -4659,9 +4667,28 @@ public final class PhoneScreen extends PhoneInputScreen {
         return vanillaKeyUp();
     }
 
+    private static int glfwModifiers() {
+        long window = GLFW.glfwGetCurrentContext();
+        int held = 0;
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS) {
+            held |= GLFW.GLFW_MOD_SHIFT;
+        }
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS) {
+            held |= GLFW.GLFW_MOD_CONTROL;
+        }
+        return held;
+    }
+
     @Override
     protected boolean onKeyDown(Key input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE && extra.key(input.key(), GLFW.glfwGetKeyScancode(input.key()), glfwModifiers(),
+                matches(StrenthphoneClient.toggleMouseLockKey()) || matches(StrenthphoneClient.openPhoneKey()) || matches(StrenthphoneClient.answerCallKey()) || matches(StrenthphoneClient.declineCallKey()))) {
+            canvasDirty = true;
+            return true;
+        }
         if (extra != null && extra.typing() && input.key() != GLFW.GLFW_KEY_ESCAPE) {
             if (input.key() == GLFW.GLFW_KEY_BACKSPACE) {
                 extra.backspace();

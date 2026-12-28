@@ -1,0 +1,38 @@
+// Adds the web browser apps. Each module picks an engine in gradle.properties:
+//   browser_engine=rinku|mcef|none and, unless none, browser_library=<maven coordinates>.
+def engine = project.findProperty('browser_engine') ?: 'none'
+def library = project.findProperty('browser_library')
+
+sourceSets.main.java.srcDir("$rootDir/../browser/${engine == 'none' ? 'none' : 'common'}/java")
+sourceSets.main.resources.srcDir("$rootDir/../browser/common/resources")
+if (engine != 'none') {
+    sourceSets.main.java.srcDir("$rootDir/../browser/$engine/java")
+    sourceSets.main.resources.srcDir("$rootDir/../browser/$engine/resources")
+
+    repositories {
+        maven { url = 'https://keksuccino.github.io/maven/' }
+        maven { url = 'https://mcef-download.cinemamod.com/repositories/releases' }
+    }
+    dependencies {
+        // Nested unmodified inside our jar (LGPL-2.1, see THIRD-PARTY.txt).
+        add(configurations.findByName('modImplementation') != null ? 'modImplementation' : 'implementation', library) {
+            transitive = false
+        }
+        include(library) {
+            transitive = false
+        }
+    }
+}
+
+tasks.named('processResources') {
+    def range = project.findProperty('browser_minecraft')
+    inputs.property 'browser_engine', engine
+    filesMatching('fabric.mod.json') {
+        filter { line ->
+            if (range != null) {
+                line = line.replaceFirst('"minecraft": (\\[[^\\]]*\\]|"[^"]*")', '"minecraft": "' + range + '"')
+            }
+            engine == 'none' ? line : line.replace('"strenthphone.mixins.json"', '"strenthphone.mixins.json", "zebbrowser.mixins.json"')
+        }
+    }
+}

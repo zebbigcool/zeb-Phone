@@ -55,3 +55,5 @@ jar {
         rename { "${it}_${inputs.properties.archivesName}" }
     }
 }
+
+apply from: '../browser/browser.gradle'

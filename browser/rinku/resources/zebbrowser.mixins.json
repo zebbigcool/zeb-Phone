@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.strenthphone.mixin.rinku",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "RinkuSettingsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

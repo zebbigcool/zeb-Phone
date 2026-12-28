@@ -1,0 +1,6 @@
+This build of Zeb Phone includes, as a separate and unmodified nested jar:
+
+Rinku, by Keksuccino (a continuation of MCEF).
+License: GNU LGPL 2.1. Source and license: https://github.com/Keksuccino/Rinku
+
+It downloads java-cef / Chromium Embedded Framework binaries on first launch; those have their own licenses.

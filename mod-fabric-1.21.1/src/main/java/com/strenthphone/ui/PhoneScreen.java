@@ -4667,10 +4667,25 @@ public final class PhoneScreen extends PhoneInputScreen {
         return vanillaKeyUp();
     }
 
+    private static int glfwModifiers() {
+        long window = GLFW.glfwGetCurrentContext();
+        int held = 0;
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS) {
+            held |= GLFW.GLFW_MOD_SHIFT;
+        }
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS) {
+            held |= GLFW.GLFW_MOD_CONTROL;
+        }
+        return held;
+    }
+
     @Override
     protected boolean onKeyDown(Key input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
-        if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE && extra.key(input.key())) {
+        if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE && extra.key(input.key(), GLFW.glfwGetKeyScancode(input.key()), glfwModifiers(),
+                matches(StrenthphoneClient.toggleMouseLockKey()) || matches(StrenthphoneClient.openPhoneKey()) || matches(StrenthphoneClient.answerCallKey()) || matches(StrenthphoneClient.declineCallKey()))) {
             canvasDirty = true;
             return true;
         }

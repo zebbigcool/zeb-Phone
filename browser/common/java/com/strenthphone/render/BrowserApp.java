@@ -1,10 +1,5 @@
 package com.strenthphone.render;
 
-import com.cinemamod.mcef.MCEF;
-import com.strenthphone.StrenthphoneClient;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import org.lwjgl.glfw.GLFW;
 
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
@@ -84,7 +79,7 @@ final class BrowserApp implements ExtraApp {
     }
 
     private static boolean ready() {
-        return MCEF.isInitialized();
+        return BrowserTab.ready();
     }
 
     /** Creates the page for the current tab the first time it is needed, and keeps its size right. */
@@ -410,8 +405,8 @@ final class BrowserApp implements ExtraApp {
                 int y = Math.round(my) - TOP;
                 page.setFocus(true);
                 page.sendMouseMove(x, y);
-                page.sendMousePress(x, y, 0);
-                page.sendMouseRelease(x, y, 0);
+                page.sendMousePress(x, y, ExtraApps.LEFT_BUTTON);
+                page.sendMouseRelease(x, y, ExtraApps.LEFT_BUTTON);
             }
         } else if (chrome) {
             clickToolbar(mx, my);
@@ -592,43 +587,41 @@ final class BrowserApp implements ExtraApp {
             // Also sent outside text boxes, for the page's own keyboard shortcuts.
             tab().browser.setFocus(true);
             for (char c : character.toCharArray()) {
-                tab().browser.sendKeyTyped(c, modifiers());
+                tab().browser.sendKeyTyped(c, 0);
             }
         }
     }
 
-    private static int modifiers() {
-        return (Screen.hasShiftDown() ? GLFW.GLFW_MOD_SHIFT : 0)
-                | (Screen.hasControlDown() ? GLFW.GLFW_MOD_CONTROL : 0)
-                | (Screen.hasAltDown() ? GLFW.GLFW_MOD_ALT : 0);
+    // Key numbers differ between the GLFW (up to 26.2) and SDL (26.3+) versions of the game.
+    private static boolean isEnter(int key) {
+        return key == 257 || key == 335 || key == 13 || key == 0x40000058;
+    }
+
+    private static boolean isPaste(int key, int modifiers) {
+        return (key == 86 && (modifiers & 0x2) != 0) || (key == 118 && (modifiers & 0xC0) != 0);
+    }
+
+    private static boolean isFunctionKey(int key) {
+        return (key >= 290 && key <= 314) || (key >= 0x4000003A && key <= 0x40000045);
     }
 
     @Override
-    public boolean key(int key) {
+    public boolean key(int key, int scancode, int modifiers, boolean phoneKey) {
         if (editing) {
-            if (key == GLFW.GLFW_KEY_V && Screen.hasControlDown()) {
-                type(MinecraftClient.getInstance().keyboard.getClipboard().replaceAll("\\p{Cntrl}", ""));
+            if (isPaste(key, modifiers)) {
+                type(ExtraApps.clipboard().replaceAll("\\p{Cntrl}", ""));
                 return true;
             }
             return false;
         }
         BrowserTab page = tab().browser;
-        if (overview || page == null || START.equals(tab().url)
-                || (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25)) {
-            return false;
-        }
-        int scancode = GLFW.glfwGetKeyScancode(key);
         // Outside a text box the phone's own keys (mouse lock, close, calls) keep their job.
-        if (!inTextBox() && (StrenthphoneClient.toggleMouseLockKey().matchesKey(key, scancode)
-                || StrenthphoneClient.openPhoneKey().matchesKey(key, scancode)
-                || StrenthphoneClient.answerCallKey().matchesKey(key, scancode)
-                || StrenthphoneClient.declineCallKey().matchesKey(key, scancode))) {
+        if (overview || page == null || START.equals(tab().url) || isFunctionKey(key) || (phoneKey && !inTextBox())) {
             return false;
         }
-        int modifiers = modifiers();
         page.setFocus(true);
         page.sendKeyPress(key, scancode, modifiers);
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (isEnter(key)) {
             page.sendKeyTyped('\r', modifiers);
         }
         page.sendKeyRelease(key, scancode, modifiers);

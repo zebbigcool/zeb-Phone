@@ -22,6 +22,16 @@ public interface ExtraApp {
     default void enter() {
     }
 
+    /** Mouse wheel over the screen; true if the app used it. */
+    default boolean scroll(float mx, float my, double amount) {
+        return false;
+    }
+
+    /** Any key except Escape, before the phone handles it; true if the app used it. */
+    default boolean key(int key, int scancode, int modifiers, boolean phoneKey) {
+        return false;
+    }
+
     /** Called every frame while open; a changed value repaints the screen. */
     int stateHash();
 }

@@ -1554,6 +1554,14 @@ public final class PhoneScreen extends PhoneScreenBase {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        com.strenthphone.render.ExtraApp scrolled = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (unlocked && scrolled != null) {
+            Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(mouseX, mouseY, this.width, this.height);
+            if (isInsideScreen(local.x, local.y) && scrolled.scroll(local.x, local.y, verticalAmount)) {
+                canvasDirty = true;
+                return true;
+            }
+        }
         if (unlocked && appOpenTarget > 0.5f && activeApp == PhoneApp.SETTINGS
                 && settingsAppState.page == SettingsAppState.Page.WALLPAPER_GALLERY) {
             Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(mouseX, mouseY, this.width, this.height);
@@ -4690,6 +4698,11 @@ public final class PhoneScreen extends PhoneScreenBase {
     @Override
     public boolean keyPressed(KeyEvent input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (extra != null && input.key() != InputConstants.KEY_ESCAPE && extra.key(input.key(), 0, input.modifiers(),
+                StrenthphoneClient.toggleMouseLockKey().matches(input) || StrenthphoneClient.openPhoneKey().matches(input) || StrenthphoneClient.answerCallKey().matches(input) || StrenthphoneClient.declineCallKey().matches(input))) {
+            canvasDirty = true;
+            return true;
+        }
         if (extra != null && extra.typing() && input.key() != InputConstants.KEY_ESCAPE) {
             if (input.key() == InputConstants.KEY_BACKSPACE) {
                 extra.backspace();

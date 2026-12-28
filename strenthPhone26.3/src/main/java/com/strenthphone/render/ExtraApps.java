@@ -13,6 +13,11 @@ public final class ExtraApps {
 
     private static final FindMyApp FIND_MY = new FindMyApp();
     private static final StrangerApp STRANGERS = new StrangerApp();
+    private static final BrowserApp BROWSER = new BrowserApp("about:start", true);
+    private static final BrowserApp YOUTUBE = new BrowserApp("https://www.youtube.com/", false);
+    private static final BrowserApp TIKTOK = new BrowserApp("https://www.tiktok.com/", false);
+    /** The left mouse button as this version's web engine numbers it. */
+    static final int LEFT_BUTTON = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
     private static Action pending;
 
     private ExtraApps() {
@@ -21,6 +26,15 @@ public final class ExtraApps {
     public static ExtraApp get(PhoneApp app) {
         if (app == PhoneApp.FIND_MY) {
             return FIND_MY;
+        }
+        if (app == PhoneApp.BROWSER) {
+            return BROWSER;
+        }
+        if (app == PhoneApp.YOUTUBE) {
+            return YOUTUBE;
+        }
+        if (app == PhoneApp.TIKTOK) {
+            return TIKTOK;
         }
         return app == PhoneApp.STRANGERS ? STRANGERS : null;
     }
@@ -43,6 +57,13 @@ public final class ExtraApps {
     public static void tick(String server, String dimension, double x, double y, double z) {
         FIND_MY.tick(server, dimension, x, y, z);
         STRANGERS.tick();
+        BROWSER.tick();
+        YOUTUBE.tick();
+        TIKTOK.tick();
+    }
+
+    static String clipboard() {
+        return net.minecraft.client.Minecraft.getInstance().keyboardHandler.getClipboard();
     }
 
     static void text(Graphics2D g, String s, int size, int style, Color color, int x, int y) {

@@ -19,6 +19,9 @@ public enum PhoneApp {
     MINE_SLITHER("MineSlither", "slither", false, 0),
     FIND_MY("Find My", "findmy", false, 0),
     STRANGERS("Strangers", "strangers", false, 0),
+    BROWSER("Browser", "browser", false, 0),
+    YOUTUBE("YouTube", "youtube", false, 0),
+    TIKTOK("TikTok", "tiktok", false, 0),
     STORE("App Store", "store", true, 0),
     SETTINGS("Settings", "settings", true, 0),
     MESSAGES("Messages", "messages", true, 0);

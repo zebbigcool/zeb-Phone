@@ -28,7 +28,7 @@ public interface ExtraApp {
     }
 
     /** Any key except Escape, before the phone handles it; true if the app used it. */
-    default boolean key(int key) {
+    default boolean key(int key, int scancode, int modifiers, boolean phoneKey) {
         return false;
     }
 

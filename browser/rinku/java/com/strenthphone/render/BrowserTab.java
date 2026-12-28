@@ -1,7 +1,7 @@
 package com.strenthphone.render;
 
-import com.cinemamod.mcef.MCEF;
-import com.cinemamod.mcef.MCEFBrowser;
+import de.keksuccino.rinku.Rinku;
+import de.keksuccino.rinku.RinkuBrowser;
 import org.cef.CefSettings;
 import org.cef.browser.CefBrowser;
 import org.cef.handler.CefDisplayHandlerAdapter;
@@ -13,7 +13,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /** One Chromium page whose frames are kept as a Java2D image for the phone screen. */
-final class BrowserTab extends MCEFBrowser {
+final class BrowserTab extends RinkuBrowser {
     private BufferedImage page;
     private BufferedImage popup;
     private Rectangle popupAt;
@@ -35,7 +35,7 @@ final class BrowserTab extends MCEFBrowser {
             return;
         }
         listening = true;
-        MCEF.getClient().addDisplayHandler(new CefDisplayHandlerAdapter() {
+        Rinku.getClient().addDisplayHandler(new CefDisplayHandlerAdapter() {
             @Override
             public boolean onConsoleMessage(CefBrowser browser, CefSettings.LogSeverity level, String message,
                                             String source, int line) {
@@ -49,7 +49,11 @@ final class BrowserTab extends MCEFBrowser {
     }
 
     private BrowserTab(String url) {
-        super(MCEF.getClient(), url, false);
+        super(Rinku.getClient(), url, false);
+    }
+
+    static boolean ready() {
+        return Rinku.isInitialized();
     }
 
     static BrowserTab open(String url, int width, int height) {

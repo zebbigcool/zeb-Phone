@@ -1,7 +1,0 @@
-This build of Zeb Phone includes, as a separate and unmodified nested jar:
-
-MCEF (Minecraft Chromium Embedded Framework) 2.1.6-1.21.1, by the CinemaMod Group.
-License: GNU LGPL 2.1. Source and license: https://github.com/CinemaMod/mcef
-
-MCEF downloads java-cef / Chromium Embedded Framework binaries on first launch;
-those have their own licenses.

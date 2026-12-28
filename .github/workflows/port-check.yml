@@ -1,7 +1,7 @@
 name: Port check
 on:
   push:
-    branches: ['port-*']
+    branches: ['port-*', 'browser-*']
 
 jobs:
   build:
@@ -25,3 +25,20 @@ jobs:
         with:
           name: ${{ matrix.module }}
           path: ${{ matrix.module }}/build/libs/*.jar
+      - name: Show the nested browser library
+        working-directory: ${{ matrix.module }}
+        run: |
+          rm -rf /tmp/j /tmp/m; mkdir /tmp/j /tmp/m
+          unzip -q "$(ls build/libs/*.jar | grep -v sources | head -1)" -d /tmp/j
+          for n in /tmp/j/META-INF/jars/*mcef* /tmp/j/META-INF/jars/*rinku*; do
+            [ -f "$n" ] || continue
+            unzip -qo "$n" -d /tmp/m
+            echo "CHECK nested $(basename $n) $(tr -d '\n' < /tmp/m/fabric.mod.json | grep -oE '"depends"[^}]*}')"
+            if [ -f /tmp/m/com/cinemamod/mcef/CefUtil.class ]; then
+              javap -c -p -cp /tmp/m com.cinemamod.mcef.CefUtil | grep -E 'static .* init\(|disable-web-security' | sed 's/^/CHECK /'
+              javap -p -cp /tmp/m com.cinemamod.mcef.MCEFSettings | grep getUserAgent | sed 's/^/CHECK /'
+            else
+              javap -p -cp /tmp/m de.keksuccino.rinku.RinkuSettings | grep -E 'isDisableWebSecurity|getUserAgent' | sed 's/^/CHECK /'
+            fi
+          done
+          echo "CHECK mod $(tr -d '\n' < /tmp/j/fabric.mod.json | grep -oE '"mixins"[^]]*]|"minecraft": *[^,}]*' | tr '\n' ' ')"
