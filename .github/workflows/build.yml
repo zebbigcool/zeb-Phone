@@ -26,3 +26,11 @@ jobs:
         with:
           name: ${{ matrix.module }}${{ matrix.mc }}
           path: ${{ matrix.module }}/build/libs/*.jar
+      - name: Check the nested browser library
+        working-directory: ${{ matrix.module }}
+        run: |
+          rm -rf /tmp/j; mkdir /tmp/j
+          unzip -q "$(ls build/libs/*.jar | grep -v sources | head -1)" -d /tmp/j
+          echo "CHECK nested $(ls /tmp/j/META-INF/jars | tr '\n' ' ')"
+          echo "CHECK mod $(tr -d '\n' < /tmp/j/fabric.mod.json | grep -oE '"mixins"[^]]*]|"minecraft": *(\[[^]]*\]|"[^"]*")' | tr '\n' ' ')"
+          test -f /tmp/j/com/strenthphone/render/BrowserApp.class && test -f /tmp/j/assets/strenthphone/textures/icons/browser.png && echo "CHECK app present"
