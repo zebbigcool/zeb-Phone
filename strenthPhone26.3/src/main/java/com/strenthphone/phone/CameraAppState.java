@@ -259,7 +259,7 @@ public final class CameraAppState {
         this.reachSliderOpen = false;
         this.draggingReachSlider = false;
         this.lastPreviewNanos = 0L;
-        mc.player.playSound(SoundEvents.STONE_PLACE, 0.7f, 1.35f);
+        mc.player.playSound(com.strenthphone.render.Sfx.tripodPlace(), 0.7f, 1.35f);
         return true;
     }
 
