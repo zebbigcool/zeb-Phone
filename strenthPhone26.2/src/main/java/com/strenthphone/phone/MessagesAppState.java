@@ -140,6 +140,9 @@ public final class MessagesAppState {
     }
 
     public void backToInbox() {
+        if (this.view == View.COMPOSE_PICKER) {
+            this.searchQuery = "";
+        }
         this.view = View.INBOX;
         this.activePeer = null;
         this.inputFocused = false;
@@ -154,6 +157,7 @@ public final class MessagesAppState {
     }
 
     public void openComposePicker() {
+        this.searchQuery = "";
         this.view = View.COMPOSE_PICKER;
         this.editMode = false;
         this.searchFocused = false;

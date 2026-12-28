@@ -3428,7 +3428,7 @@ public final class PhoneScreen extends Screen {
         if (messagesAppState.view == MessagesAppState.View.PHOTO_PICKER) {
             boolean canMsg = messagesAppState.isActiveGroup()
                     ? (msgStore.findGroupThread(messagesAppState.activeGroupId()) != null)
-                    : (phoneStore.findContact(messagesAppState.activePeer) != null);
+                    : (messagesAppState.activePeer != null);
             if (!canMsg) {
                 messagesAppState.closePhotoPicker();
                 canvasDirty = true;
@@ -3646,9 +3646,20 @@ public final class PhoneScreen extends Screen {
             boolean isGroup = messagesAppState.isActiveGroup();
             String activeGid = messagesAppState.activeGroupId();
             MessagesDataStore.ConversationThread activeGroupThread = isGroup ? msgStore.findGroupThread(activeGid) : null;
-            boolean canMessage = isGroup ? (activeGroupThread != null) : (phoneStore.findContact(peer) != null);
+            boolean canMessage = isGroup ? (activeGroupThread != null) : (peer != null);
             if (canMessage) {
-                if (mx >= 168 && mx <= 344 && my >= 58 && my <= 138) {
+                if (!isGroup && phoneStore.findContact(peer) == null
+                        && mx >= 352 && mx <= 396 && my >= 62 && my <= 106) {
+                    if (voice != null) {
+                        voice.cancelRecording();
+                    }
+                    StrenthphoneClient.relay().blockPlayerAsync(peer);
+                    msgStore.deleteThread(peer);
+                    messagesAppState.backToInbox();
+                    canvasDirty = true;
+                    return true;
+                }
+                if (mx >= 168 && mx <= 344 && my >= 58 && my <= 138 && (isGroup || phoneStore.findContact(peer) != null)) {
                     if (voice != null) {
                         voice.cancelRecording();
                     }
@@ -4853,7 +4864,7 @@ public final class PhoneScreen extends Screen {
             boolean isGroup = messagesAppState.isActiveGroup();
             boolean canMessage = isGroup
                     ? (StrenthphoneClient.messages().findGroupThread(messagesAppState.activeGroupId()) != null)
-                    : (StrenthphoneClient.phoneData().findContact(messagesAppState.activePeer) != null);
+                    : (messagesAppState.activePeer != null);
             if (canMessage && messagesAppState.view == MessagesAppState.View.CHAT && messagesAppState.emojiDrawerOpen && messagesAppState.emojiSearchFocused) {
                 if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !messagesAppState.emojiSearchQuery.isEmpty()) {
                     messagesAppState.emojiSearchQuery = messagesAppState.emojiSearchQuery.substring(0, messagesAppState.emojiSearchQuery.length() - 1);
@@ -4895,6 +4906,19 @@ public final class PhoneScreen extends Screen {
                 if (messagesAppState.inputFocused) {
                     return true;
                 }
+            }
+            if (messagesAppState.view == MessagesAppState.View.COMPOSE_PICKER) {
+                String to = messagesAppState.searchQuery;
+                if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !to.isEmpty()) {
+                    messagesAppState.searchQuery = to.substring(0, to.length() - 1);
+                    canvasDirty = true;
+                } else if (input.key() == GLFW.GLFW_KEY_ENTER && to.matches("\\w{1,16}")) {
+                    messagesAppState.searchQuery = "";
+                    messagesAppState.openChat(to, StrenthphoneClient.messages());
+                    StrenthphoneClient.relay().ackReadAsync(to);
+                    canvasDirty = true;
+                }
+                return true;
             }
             if (messagesAppState.view == MessagesAppState.View.INBOX && messagesAppState.searchFocused) {
                 if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !messagesAppState.searchQuery.isEmpty()) {
@@ -5123,7 +5147,7 @@ public final class PhoneScreen extends Screen {
             }
             boolean canMessage = messagesAppState.isActiveGroup()
                     ? (StrenthphoneClient.messages().findGroupThread(messagesAppState.activeGroupId()) != null)
-                    : (StrenthphoneClient.phoneData().findContact(messagesAppState.activePeer) != null);
+                    : (messagesAppState.activePeer != null);
             if (canMessage && messagesAppState.view == MessagesAppState.View.CHAT && messagesAppState.emojiDrawerOpen && messagesAppState.emojiSearchFocused
                     && input.isValidChar() && messagesAppState.emojiSearchQuery.length() < 24) {
                 messagesAppState.emojiSearchQuery += input.asString();
@@ -5134,6 +5158,13 @@ public final class PhoneScreen extends Screen {
             if (canMessage && messagesAppState.view == MessagesAppState.View.CHAT && messagesAppState.inputFocused
                     && input.isValidChar() && messagesAppState.draftText.length() < 240) {
                 messagesAppState.draftText += input.asString();
+                canvasDirty = true;
+                return true;
+            }
+            if (messagesAppState.view == MessagesAppState.View.COMPOSE_PICKER
+                    && input.isValidChar() && input.asString().matches("\\w")
+                    && messagesAppState.searchQuery.length() < 16) {
+                messagesAppState.searchQuery += input.asString();
                 canvasDirty = true;
                 return true;
             }

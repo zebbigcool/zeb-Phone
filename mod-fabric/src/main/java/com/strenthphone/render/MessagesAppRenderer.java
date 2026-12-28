@@ -379,7 +379,8 @@ public final class MessagesAppRenderer {
         drawCenteredText(g, "New Message", fontBold22, w * 0.5f, 92.0f, TEXT_PRIMARY);
         boolean cancelHover = mx >= w - 96 && mx <= w - 16 && my >= 62 && my <= 104;
         drawLeftText(g, "Cancel", fontReg17, w - 84.0f, 92.0f, cancelHover ? new Color(0x00, 0x5A, 0xC8) : IOS_BLUE);
-        drawLeftText(g, "Mutual Friends", fontBold16, 24.0f, 136.0f, TEXT_SECONDARY);
+        drawLeftText(g, state.searchQuery.isEmpty() ? "To: type a username, then Enter" : "To: " + state.searchQuery + "|",
+                fontBold16, 24.0f, 136.0f, state.searchQuery.isEmpty() ? TEXT_SECONDARY : TEXT_PRIMARY);
         g.setColor(DIVIDER);
         g.fillRect(24, COMPOSE_LIST_TOP - 1, w - 48, 1);
 
@@ -388,7 +389,7 @@ public final class MessagesAppRenderer {
         g.setClip(0, COMPOSE_LIST_TOP, w, h - COMPOSE_LIST_TOP - 36);
         if (friends.isEmpty()) {
             drawCenteredText(g, "No Mutual Friends Yet", fontBold18, w * 0.5f, 400.0f, TEXT_PRIMARY);
-            drawCenteredText(g, "Add friends in Contacts or Share first", fontReg16, w * 0.5f, 434.0f, TEXT_SECONDARY);
+            drawCenteredText(g, "Type a username above to message anyone", fontReg16, w * 0.5f, 434.0f, TEXT_SECONDARY);
         } else {
             for (int i = 0; i < friends.size(); i++) {
                 PhoneDataStore.MutualContact c = friends.get(i);
@@ -571,7 +572,10 @@ public final class MessagesAppRenderer {
         }
 
         PhoneDataStore.MutualContact contact = isGroup ? null : phoneStore.findContact(peer);
-        boolean canMessage = isGroup || contact != null;
+        boolean canMessage = isGroup || peer != null;
+        if (!isGroup && contact == null) {
+            drawLeftText(g, "Block", fontReg16, 356.0f, 90.0f, new Color(0xFF, 0x3B, 0x30));
+        }
         if (isGroup) {
             drawGroupAvatars(g, thread.memberUsernames, (w - 50) / 2, 58, 50, avatars);
             boolean online = anyGroupMemberOnline(thread, phoneStore);

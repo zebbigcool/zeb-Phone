@@ -59,7 +59,8 @@ const push = (uuid, event) => sockets.get(uuid)?.send(event);
 const pair = (a, b) => [a, b].sort().join(':');
 const areFriends = (a, b) => Object.hasOwn(db.friendships, pair(a, b));
 const blocked = (a, b) => Object.hasOwn(db.blocks, `${a}:${b}`) || Object.hasOwn(db.blocks, `${b}:${a}`);
-const canContact = (a, b) => areFriends(a, b) && !blocked(a, b);
+// Anyone on this server can be reached by username. Blocking (and Do Not Disturb for calls) still applies.
+const canContact = (a, b) => a !== b && !blocked(a, b);
 const publicUser = (uuid) => {
   const u = db.users[uuid];
   return { uuid, username: u.username, ed25519Pub: u.ed25519Pub, x25519Pub: u.x25519Pub, online: online(uuid) };
