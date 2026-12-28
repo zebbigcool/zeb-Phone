@@ -1,0 +1,32 @@
+// Shared build logic for the version layers: each module compiles the sources of the
+// layers listed in mc_layers (base first), with later layers replacing earlier files.
+def layers = project.mc_layers.split(',').collect { it.trim() }
+def merged = layout.buildDirectory.dir('merged').get()
+def removed = file('remove.txt')
+
+def mergeLayers = tasks.register('mergeLayers', Sync) {
+    into merged
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    layers.reverse(false).each { from("$it/src/main") }
+    if (removed.exists()) {
+        exclude removed.readLines().findAll { it.trim() }
+    }
+}
+
+sourceSets.main.java.srcDirs = [merged.dir('java')]
+sourceSets.main.resources.srcDirs = [merged.dir('resources')]
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn mergeLayers
+    options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn mergeLayers }
+
+tasks.named('processResources') {
+    dependsOn mergeLayers
+    def range = project.minecraft_depends
+    inputs.property 'minecraft_range', range
+    filesMatching('fabric.mod.json') {
+        filter { it.replaceFirst('"minecraft": "[^"]*"', '"minecraft": "' + range + '"') }
+    }
+}

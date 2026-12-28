@@ -20,7 +20,8 @@ jobs:
           list=$(for f in */gradle.properties; do
             d=$(dirname "$f"); mc=$(sed -n 's/^minecraft_version=//p' "$f")
             case $mc in 1.*) java=21 ;; *) java=25 ;; esac
-            printf '{"module":"%s","mc":"%s","java":%s}\n' "$d" "$mc" "$java"
+            label=$(sed -n 's/^jar_label=//p' "$f")
+            printf '{"module":"%s","mc":"%s","java":%s}\n' "$d" "${label:-$mc}" "$java"
           done | jq -sc '{include: .}')
           echo "matrix=$list" >> "$GITHUB_OUTPUT"
 
