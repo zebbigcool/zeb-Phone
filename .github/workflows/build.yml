@@ -27,10 +27,11 @@ jobs:
         run: |
           jar=$(find ~/.gradle ${{ matrix.module }}/.gradle -name 'minecraft*.jar' -path '*26.4*' ! -name '*sources*' | head -1)
           echo "JAR $jar"
-          unzip -l "$jar" | awk '{print $4}' | grep -E '^(net/minecraft/client/renderer/texture/|com/mojang/blaze3d/textures/).*[.]class' | grep -v '[$]'
-          javap -p -cp "$jar" net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.Renderable net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE 'class|interface|extractRenderState|mouse| blit\(|partial'
-          javap -p -cp "$jar" net.minecraft.client.Minecraft | grep -iE 'deltaTracker|getDelta'
-          javap -cp "$jar" net.minecraft.client.renderer.pipeline.RenderPipelines | grep GUI_TEXTURED
+          javap -p -cp "$jar" net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.TextureHandle net.minecraft.client.renderer.texture.TextureProvider net.minecraft.client.renderer.texture.TextureProvider2d net.minecraft.client.renderer.texture.ExternalTextureProvider net.minecraft.client.renderer.texture.TextureContents net.minecraft.client.renderer.texture.VanillaTextureProvider2d net.minecraft.client.renderer.texture.TextureProviderMipped2d net.minecraft.client.renderer.texture.SkinTextureDownloader
+          unzip -l "$jar" | awk '{print $4}' | grep -iE '(GuiPipeline|TextureSetup|Sampler)[a-z]*[.]class' || true
+          javap -cp "$jar" net.minecraft.client.gui.GuiPipeline net.minecraft.client.gui.GuiPipelines | grep -E 'class|record|GUI|TEXTURED' || true
+          mkdir /tmp/x && cd /tmp/x && unzip -q "$jar" 'net/minecraft/client/*' && for c in $(grep -rl DynamicTexture . | head -3) $(grep -rl "GUI_TEXTURED" . | head -4); do echo "USES $c"; done
+          javap -c -cp "$jar" net.minecraft.client.gui.components.PlayerFaceExtractor | grep -E 'invoke|getstatic' | head -10 || true
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}${{ matrix.mc }}
