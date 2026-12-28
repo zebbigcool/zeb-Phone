@@ -4,14 +4,13 @@ import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.net.RelayClient;
 import com.strenthphone.phone.CameraAppState;
 import com.strenthphone.ui.PhoneScreen;
+import com.strenthphone.compat.Mc;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -81,7 +80,7 @@ public final class ThirdPersonPhoneRenderer {
     public static void renderInHand(
             HeldPhoneInfo held,
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             int light
     ) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -112,7 +111,7 @@ public final class ThirdPersonPhoneRenderer {
         renderPhoneMesh(matrices, queue, held.caseColor(), screenTex, light);
     }
 
-    public static void renderPlacedPhones(MatrixStack matrices, OrderedRenderCommandQueue queue, Vec3d camPos) {
+    public static void renderPlacedPhones(MatrixStack matrices, RenderQueue queue, Vec3d camPos) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.world == null || StrenthphoneClient.mesh() == null) {
             return;
@@ -166,7 +165,7 @@ public final class ThirdPersonPhoneRenderer {
 
     private static void renderSinglePlacedPhone(
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             double rx,
             double ry,
             double rz,
@@ -179,7 +178,7 @@ public final class ThirdPersonPhoneRenderer {
         matrices.translate(rx, ry, rz);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-modelYaw));
 
-        RenderLayer standLayer = RenderLayers.entityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer standLayer = Mc.cutout(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, standLayer, (entry, consumer) -> {
             int darkMetal = 0xFF1E2128;
             emitBox(consumer, entry, -0.022f, 0.04f, -0.022f, 0.022f, 0.13f, 0.022f, darkMetal, light);
@@ -196,7 +195,7 @@ public final class ThirdPersonPhoneRenderer {
 
     private static void renderPhoneMesh(
             MatrixStack matrices,
-            OrderedRenderCommandQueue queue,
+            RenderQueue queue,
             int caseColor,
             Identifier screenTex,
             int light
@@ -205,7 +204,7 @@ public final class ThirdPersonPhoneRenderer {
         if (mesh == null) {
             return;
         }
-        RenderLayer bodyLayer = RenderLayers.entityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer bodyLayer = Mc.cutout(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, bodyLayer, (entry, consumer) -> {
             for (PhoneModelMesh.Triangle tri : mesh.triangles()) {
                 if ("phone_screen".equals(tri.part()) || "Mat_Screen".equals(tri.material())) {
@@ -222,7 +221,7 @@ public final class ThirdPersonPhoneRenderer {
             }
         });
 
-        RenderLayer screenLayer = RenderLayers.beaconBeam(screenTex, false);
+        RenderLayer screenLayer = Mc.glow(screenTex);
         queue.submitCustom(matrices, screenLayer, (entry, consumer) -> {
             int fullBright = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             float x0 = PhoneModelMesh.SCREEN_MIN_X;

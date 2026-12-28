@@ -519,8 +519,7 @@ public final class PhoneScreenCanvas {
                 int px = src[i];
                 if (force || prev[i] != px) {
                     prev[i] = px;
-                    abgr[i] = Pixels.swapRedBlue(px);
-                    img.setColor(i % WIDTH, i / WIDTH, abgr[i]);
+                    Pixels.setArgb(img, i % WIDTH, i / WIDTH, px);
                     anyChanged = true;
                 }
             }

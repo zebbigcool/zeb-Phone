@@ -395,7 +395,7 @@ public final class RelayClient {
                 body.add("profileProof", proof);
             } else {
                 connectionStatus = "Connecting...";
-                mc.getApiServices().sessionService().joinServer(rawUuid, session.getAccessToken(), serverId);
+                com.strenthphone.compat.Mc.sessionService(mc).joinServer(rawUuid, session.getAccessToken(), serverId);
             }
 
             RelayTransport.HttpResult rawAuth = sendJsonRaw("POST", baseUrl() + "/v1/auth/mojang", body, false);

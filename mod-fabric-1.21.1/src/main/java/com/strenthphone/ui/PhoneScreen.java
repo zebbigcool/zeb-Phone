@@ -50,7 +50,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.StringHelper;
 import org.joml.Vector2f;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
@@ -63,7 +62,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-public final class PhoneScreen extends Screen {
+public final class PhoneScreen extends PhoneInputScreen {
     private static final String[] DEV_LABELS = new String[] {
             "Yaw", "Pitch", "Roll", "Pos X", "Pos Y", "Pos Z", "Scale", "Arm X", "Arm Y", "Arm Z"
     };
@@ -249,52 +248,6 @@ public final class PhoneScreen extends Screen {
                 && messagesAppState.view == MessagesAppState.View.CHAT
                 && peerUsername != null
                 && peerUsername.equalsIgnoreCase(messagesAppState.activePeer);
-    }
-
-    private record Click(double x, double y, int button) {
-    }
-
-    private record KeyInput(int key, int scancode, int modifiers) {
-    }
-
-    private record CharInput(char chr, int modifiers) {
-        boolean isValidChar() {
-            return StringHelper.isValidChar(chr);
-        }
-
-        String asString() {
-            return String.valueOf(chr);
-        }
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return mouseClicked(new Click(mouseX, mouseY, button), false);
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        return mouseDragged(new Click(mouseX, mouseY, button), deltaX, deltaY);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return mouseReleased(new Click(mouseX, mouseY, button));
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return keyPressed(new KeyInput(keyCode, scanCode, modifiers));
-    }
-
-    @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return keyReleased(new KeyInput(keyCode, scanCode, modifiers));
-    }
-
-    @Override
-    public boolean charTyped(char chr, int modifiers) {
-        return charTyped(new CharInput(chr, modifiers));
     }
 
     @Override
@@ -1164,7 +1117,8 @@ public final class PhoneScreen extends Screen {
         return activeApp != null && appOpenTarget > 0.5f ? activeApp : null;
     }
 
-    private boolean mouseClicked(Click click, boolean doubled) {
+    @Override
+    protected boolean onClick(Press click, boolean doubled) {
         if (PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             if (handleDevPanelClick(click.x(), click.y(), isPhoneOnRight())) {
                 return true;
@@ -1181,7 +1135,7 @@ public final class PhoneScreen extends Screen {
             return true;
         }
         if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            return super.mouseClicked(click.x(), click.y(), click.button());
+            return vanillaClick(click, doubled);
         }
 
         boolean phoneRight = isPhoneOnRight();
@@ -1195,7 +1149,7 @@ public final class PhoneScreen extends Screen {
         float my = local.y;
 
         if (!isInsideScreen(mx, my)) {
-            return super.mouseClicked(click.x(), click.y(), click.button());
+            return vanillaClick(click, doubled);
         }
 
         if (!unlocked) {
@@ -1286,7 +1240,8 @@ public final class PhoneScreen extends Screen {
         return handleHomeClick(mx, my);
     }
 
-    private boolean mouseDragged(Click click, double deltaX, double deltaY) {
+    @Override
+    protected boolean onDrag(Press click, double deltaX, double deltaY) {
         if (activeDevSlider >= 0 && PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             updateDevSliderFromMouse(activeDevSlider, click.x(), isPhoneOnRight());
             return true;
@@ -1427,10 +1382,11 @@ public final class PhoneScreen extends Screen {
             appDragTargetOffsetY = -draggedUp * 0.28f;
             return true;
         }
-        return super.mouseDragged(click.x(), click.y(), click.button(), deltaX, deltaY);
+        return vanillaDrag(click, deltaX, deltaY);
     }
 
-    private boolean mouseReleased(Click click) {
+    @Override
+    protected boolean onRelease(Press click) {
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             slitherMouseHeld = false;
         }
@@ -1587,7 +1543,7 @@ public final class PhoneScreen extends Screen {
             canvasDirty = true;
             return true;
         }
-        return super.mouseReleased(click.x(), click.y(), click.button());
+        return vanillaRelease(click);
     }
 
     @Override
@@ -4694,15 +4650,17 @@ public final class PhoneScreen extends Screen {
         return true;
     }
 
-    private boolean keyReleased(KeyInput input) {
+    @Override
+    protected boolean onKeyUp(Key input) {
         if (input.key() == GLFW.GLFW_KEY_SPACE && slitherSpaceHeld) {
             slitherSpaceHeld = false;
             return true;
         }
-        return super.keyReleased(input.key(), input.scancode(), input.modifiers());
+        return vanillaKeyUp();
     }
 
-    private boolean keyPressed(KeyInput input) {
+    @Override
+    protected boolean onKeyDown(Key input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
         if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE) {
             if (input.key() == GLFW.GLFW_KEY_BACKSPACE) {
@@ -5186,20 +5144,20 @@ public final class PhoneScreen extends Screen {
                 searchActive = false;
                 return true;
             }
-        } else if (StrenthphoneClient.answerCallKey().matchesKey(input.key(), input.scancode())
+        } else if (matches(StrenthphoneClient.answerCallKey()), input.scancode())
                 && (StrenthphoneClient.notifications().acceptIncomingCall(MinecraftClient.getInstance())
                 || StrenthphoneClient.notifications().acceptGameInvite(MinecraftClient.getInstance()))) {
             return true;
-        } else if (StrenthphoneClient.declineCallKey().matchesKey(input.key(), input.scancode())
+        } else if (matches(StrenthphoneClient.declineCallKey()), input.scancode())
                 && (StrenthphoneClient.notifications().declineIncomingCall()
                 || StrenthphoneClient.notifications().declineGameInvite())) {
             return true;
-        } else if (StrenthphoneClient.toggleMouseLockKey().matchesKey(input.key(), input.scancode())) {
+        } else if (matches(StrenthphoneClient.toggleMouseLockKey()), input.scancode())) {
             pinningToHud = true;
             StrenthphoneClient.pinPhone(this);
             MinecraftClient.getInstance().setScreen(null);
             return true;
-        } else if (StrenthphoneClient.openPhoneKey().matchesKey(input.key(), input.scancode())) {
+        } else if (matches(StrenthphoneClient.openPhoneKey()), input.scancode())) {
             if (activeApp == null && switcherState.open) {
                 switcherState.close();
                 canvasDirty = true;
@@ -5208,10 +5166,11 @@ public final class PhoneScreen extends Screen {
             beginClose();
             return true;
         }
-        return super.keyPressed(input.key(), input.scancode(), input.modifiers());
+        return vanillaKeyDown();
     }
 
-    private boolean charTyped(CharInput input) {
+    @Override
+    protected boolean onChar(Typed input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
         if (extra != null) {
             if (input.isValidChar()) {
@@ -5318,7 +5277,7 @@ public final class PhoneScreen extends Screen {
             searchQuery += input.asString();
             return true;
         }
-        return super.charTyped(input.chr(), input.modifiers());
+        return vanillaChar();
     }
 
     public float getEasedOpenProgress() {

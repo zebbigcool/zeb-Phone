@@ -28,11 +28,11 @@ import com.strenthphone.ui.PhoneScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import com.strenthphone.compat.Mc;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -48,7 +48,6 @@ public final class StrenthphoneClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Identifier WHITE_TEXTURE = Identifier.of(MOD_ID, "dynamic/white");
 
-    private static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
 
     private static KeyBinding openPhoneKey;
     private static KeyBinding toggleMouseLockKey;
@@ -111,47 +110,19 @@ public final class StrenthphoneClient implements ClientModInitializer {
         relay = new RelayClient(identityKeys);
         relay.start();
 
-        openPhoneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.strenthphone.open_phone",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_P,
-                KEY_CATEGORY
-        ));
+        Mc.registerWorldRender();
 
-        toggleMouseLockKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.strenthphone.toggle_mouse_lock",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_L,
-                KEY_CATEGORY
-        ));
+        openPhoneKey = KeyBindingHelper.registerKeyBinding(Mc.key("key.strenthphone.open_phone", GLFW.GLFW_KEY_P));
 
-        answerCallKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.strenthphone.answer_call",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_K,
-                KEY_CATEGORY
-        ));
+        toggleMouseLockKey = KeyBindingHelper.registerKeyBinding(Mc.key("key.strenthphone.toggle_mouse_lock", GLFW.GLFW_KEY_L));
 
-        declineCallKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.strenthphone.decline_call",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_N,
-                KEY_CATEGORY
-        ));
+        answerCallKey = KeyBindingHelper.registerKeyBinding(Mc.key("key.strenthphone.answer_call", GLFW.GLFW_KEY_K));
 
-        tripodShutterKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.strenthphone.tripod_shutter",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_H,
-                KEY_CATEGORY
-        ));
+        declineCallKey = KeyBindingHelper.registerKeyBinding(Mc.key("key.strenthphone.decline_call", GLFW.GLFW_KEY_N));
 
-        tripodPreviewKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.strenthphone.tripod_preview",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_V,
-                KEY_CATEGORY
-        ));
+        tripodShutterKey = KeyBindingHelper.registerKeyBinding(Mc.key("key.strenthphone.tripod_shutter", GLFW.GLFW_KEY_H));
+
+        tripodPreviewKey = KeyBindingHelper.registerKeyBinding(Mc.key("key.strenthphone.tripod_preview", GLFW.GLFW_KEY_V));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ensureWhiteTexture(client);

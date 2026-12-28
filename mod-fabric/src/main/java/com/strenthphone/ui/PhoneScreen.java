@@ -45,11 +45,8 @@ import com.strenthphone.render.SubwaySurfersRenderer;
 import com.strenthphone.render.TicTacToeRenderer;
 import com.strenthphone.render.TwemojiRegistry;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
@@ -65,7 +62,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-public final class PhoneScreen extends Screen {
+public final class PhoneScreen extends PhoneInputScreen {
     private static final String[] DEV_LABELS = new String[] {
             "Yaw", "Pitch", "Roll", "Pos X", "Pos Y", "Pos Z", "Scale", "Arm X", "Arm Y", "Arm Z"
     };
@@ -1121,7 +1118,7 @@ public final class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    protected boolean onClick(Press click, boolean doubled) {
         if (PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             if (handleDevPanelClick(click.x(), click.y(), isPhoneOnRight())) {
                 return true;
@@ -1138,7 +1135,7 @@ public final class PhoneScreen extends Screen {
             return true;
         }
         if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            return super.mouseClicked(click, doubled);
+            return vanillaClick(click, doubled);
         }
 
         boolean phoneRight = isPhoneOnRight();
@@ -1152,7 +1149,7 @@ public final class PhoneScreen extends Screen {
         float my = local.y;
 
         if (!isInsideScreen(mx, my)) {
-            return super.mouseClicked(click, doubled);
+            return vanillaClick(click, doubled);
         }
 
         if (!unlocked) {
@@ -1244,7 +1241,7 @@ public final class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+    protected boolean onDrag(Press click, double deltaX, double deltaY) {
         if (activeDevSlider >= 0 && PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             updateDevSliderFromMouse(activeDevSlider, click.x(), isPhoneOnRight());
             return true;
@@ -1385,11 +1382,11 @@ public final class PhoneScreen extends Screen {
             appDragTargetOffsetY = -draggedUp * 0.28f;
             return true;
         }
-        return super.mouseDragged(click, deltaX, deltaY);
+        return vanillaDrag(click, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    protected boolean onRelease(Press click) {
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             slitherMouseHeld = false;
         }
@@ -1546,7 +1543,7 @@ public final class PhoneScreen extends Screen {
             canvasDirty = true;
             return true;
         }
-        return super.mouseReleased(click);
+        return vanillaRelease(click);
     }
 
     @Override
@@ -4654,16 +4651,16 @@ public final class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean keyReleased(KeyInput input) {
+    protected boolean onKeyUp(Key input) {
         if (input.key() == GLFW.GLFW_KEY_SPACE && slitherSpaceHeld) {
             slitherSpaceHeld = false;
             return true;
         }
-        return super.keyReleased(input);
+        return vanillaKeyUp();
     }
 
     @Override
-    public boolean keyPressed(KeyInput input) {
+    protected boolean onKeyDown(Key input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
         if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE) {
             if (input.key() == GLFW.GLFW_KEY_BACKSPACE) {
@@ -5147,20 +5144,20 @@ public final class PhoneScreen extends Screen {
                 searchActive = false;
                 return true;
             }
-        } else if (StrenthphoneClient.answerCallKey().matchesKey(input)
+        } else if (matches(StrenthphoneClient.answerCallKey())
                 && (StrenthphoneClient.notifications().acceptIncomingCall(MinecraftClient.getInstance())
                 || StrenthphoneClient.notifications().acceptGameInvite(MinecraftClient.getInstance()))) {
             return true;
-        } else if (StrenthphoneClient.declineCallKey().matchesKey(input)
+        } else if (matches(StrenthphoneClient.declineCallKey())
                 && (StrenthphoneClient.notifications().declineIncomingCall()
                 || StrenthphoneClient.notifications().declineGameInvite())) {
             return true;
-        } else if (StrenthphoneClient.toggleMouseLockKey().matchesKey(input)) {
+        } else if (matches(StrenthphoneClient.toggleMouseLockKey())) {
             pinningToHud = true;
             StrenthphoneClient.pinPhone(this);
             MinecraftClient.getInstance().setScreen(null);
             return true;
-        } else if (StrenthphoneClient.openPhoneKey().matchesKey(input)) {
+        } else if (matches(StrenthphoneClient.openPhoneKey())) {
             if (activeApp == null && switcherState.open) {
                 switcherState.close();
                 canvasDirty = true;
@@ -5169,11 +5166,11 @@ public final class PhoneScreen extends Screen {
             beginClose();
             return true;
         }
-        return super.keyPressed(input);
+        return vanillaKeyDown();
     }
 
     @Override
-    public boolean charTyped(CharInput input) {
+    protected boolean onChar(Typed input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
         if (extra != null) {
             if (input.isValidChar()) {
@@ -5280,7 +5277,7 @@ public final class PhoneScreen extends Screen {
             searchQuery += input.asString();
             return true;
         }
-        return super.charTyped(input);
+        return vanillaChar();
     }
 
     public float getEasedOpenProgress() {

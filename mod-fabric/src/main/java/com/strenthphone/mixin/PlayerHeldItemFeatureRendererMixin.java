@@ -3,6 +3,7 @@ package com.strenthphone.mixin;
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.phone.CameraAppState;
 import com.strenthphone.render.ThirdPersonPhoneRenderer;
+import com.strenthphone.render.RenderQueue;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -53,7 +54,7 @@ public abstract class PlayerHeldItemFeatureRendererMixin<S extends PlayerEntityR
         if (held != null && arm == held.phoneArm()) {
             matrices.push();
             ((ModelWithArms<PlayerEntityRenderState>) this.getContextModel()).setArmAngle(state, arm, matrices);
-            ThirdPersonPhoneRenderer.renderInHand(held, matrices, orderedRenderCommandQueue, light);
+            ThirdPersonPhoneRenderer.renderInHand(held, matrices, new RenderQueue(orderedRenderCommandQueue), light);
             matrices.pop();
             ci.cancel();
             return;

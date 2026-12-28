@@ -4,6 +4,7 @@ import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.net.RelayClient;
 import com.strenthphone.phone.CameraAppState;
 import com.strenthphone.ui.PhoneScreen;
+import com.strenthphone.compat.Mc;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
@@ -177,7 +178,7 @@ public final class ThirdPersonPhoneRenderer {
         matrices.translate(rx, ry, rz);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-modelYaw));
 
-        RenderLayer standLayer = RenderLayer.getEntityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer standLayer = Mc.cutout(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, standLayer, (entry, consumer) -> {
             int darkMetal = 0xFF1E2128;
             emitBox(consumer, entry, -0.022f, 0.04f, -0.022f, 0.022f, 0.13f, 0.022f, darkMetal, light);
@@ -203,7 +204,7 @@ public final class ThirdPersonPhoneRenderer {
         if (mesh == null) {
             return;
         }
-        RenderLayer bodyLayer = RenderLayer.getEntityCutoutNoCull(StrenthphoneClient.WHITE_TEXTURE);
+        RenderLayer bodyLayer = Mc.cutout(StrenthphoneClient.WHITE_TEXTURE);
         queue.submitCustom(matrices, bodyLayer, (entry, consumer) -> {
             for (PhoneModelMesh.Triangle tri : mesh.triangles()) {
                 if ("phone_screen".equals(tri.part()) || "Mat_Screen".equals(tri.material())) {
@@ -220,7 +221,7 @@ public final class ThirdPersonPhoneRenderer {
             }
         });
 
-        RenderLayer screenLayer = RenderLayer.getBeaconBeam(screenTex, false);
+        RenderLayer screenLayer = Mc.glow(screenTex);
         queue.submitCustom(matrices, screenLayer, (entry, consumer) -> {
             int fullBright = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             float x0 = PhoneModelMesh.SCREEN_MIN_X;

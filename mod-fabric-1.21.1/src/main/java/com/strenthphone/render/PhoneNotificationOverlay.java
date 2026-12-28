@@ -1,6 +1,5 @@
 package com.strenthphone.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.phone.PlayerAvatarCache;
 import com.strenthphone.ui.PhoneNotificationManager;
@@ -159,20 +158,7 @@ public final class PhoneNotificationOverlay {
         paintCanvas(mc, mgr, cx, cy);
         uploadCanvas();
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        context.drawTexture(
-                TEXTURE_ID,
-                drawX,
-                drawY,
-                0.0f,
-                0.0f,
-                drawW,
-                drawH,
-                drawW,
-                drawH
-        );
-        RenderSystem.disableBlend();
+        Pixels.drawHud(context, TEXTURE_ID, drawX, drawY, drawW, drawH);
     }
 
     public boolean handleClick(double mouseX, double mouseY) {
@@ -519,7 +505,7 @@ public final class PhoneNotificationOverlay {
         for (int y = 0; y < CANVAS_H; y++) {
             int row = y * CANVAS_W;
             for (int x = 0; x < CANVAS_W; x++) {
-                img.setColor(x, y, Pixels.swapRedBlue(src[row + x]));
+                Pixels.setArgb(img, x, y, src[row + x]);
             }
         }
         gpuTexture.upload();

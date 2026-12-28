@@ -4,6 +4,7 @@ import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.render.FirstPersonPhoneRenderer;
 import com.strenthphone.ui.PhoneDevState;
 import com.strenthphone.ui.PhoneScreen;
+import com.strenthphone.render.RenderQueue;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -86,7 +87,7 @@ public abstract class HeldItemRendererMixin {
             matrices.pop();
         }
 
-        FirstPersonPhoneRenderer.render(phoneScreen, phoneRight, matrices, orderedRenderCommandQueue, light);
+        FirstPersonPhoneRenderer.render(phoneScreen, phoneRight, matrices, new RenderQueue(orderedRenderCommandQueue), light);
         ci.cancel();
     }
 }

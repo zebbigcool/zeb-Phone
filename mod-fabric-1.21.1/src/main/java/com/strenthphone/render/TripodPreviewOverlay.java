@@ -1,6 +1,5 @@
 package com.strenthphone.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.phone.CameraAppState;
 import net.minecraft.client.MinecraftClient;
@@ -117,20 +116,7 @@ public final class TripodPreviewOverlay {
         int drawX = sw - drawW - 10;
         int drawY = 10;
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        context.drawTexture(
-                HUD_TEXTURE_ID,
-                drawX,
-                drawY,
-                0.0f,
-                0.0f,
-                drawW,
-                drawH,
-                drawW,
-                drawH
-        );
-        RenderSystem.disableBlend();
+        Pixels.drawHud(context, HUD_TEXTURE_ID, drawX, drawY, drawW, drawH);
     }
 
     private void uploadLiveFeedIfNeeded(CameraAppState cam) {
@@ -153,7 +139,7 @@ public final class TripodPreviewOverlay {
             for (int y = 0; y < FEED_H; y++) {
                 int row = y * FEED_W;
                 for (int x = 0; x < FEED_W; x++) {
-                    img.setColor(x, y, Pixels.swapRedBlue(0xFF000000 | (src[row + x] & 0xFFFFFF)));
+                    Pixels.setArgb(img, x, y, 0xFF000000 | (src[row + x] & 0xFFFFFF));
                 }
             }
             feedTexture.upload();
@@ -315,7 +301,7 @@ public final class TripodPreviewOverlay {
         for (int y = 0; y < CANVAS_H; y++) {
             int row = y * CANVAS_W;
             for (int x = 0; x < CANVAS_W; x++) {
-                img.setColor(x, y, Pixels.swapRedBlue(src[row + x]));
+                Pixels.setArgb(img, x, y, src[row + x]);
             }
         }
         hudTexture.upload();

@@ -5,7 +5,6 @@ import com.strenthphone.audio.VoiceAudioEngine;
 import com.strenthphone.phone.MessagesAppState;
 import com.strenthphone.phone.PhoneDataStore;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvents;
 
 public final class PhoneNotificationManager {
@@ -94,7 +93,7 @@ public final class PhoneNotificationManager {
             long now = System.currentTimeMillis();
             this.activeMessage = new MessageToast(senderName, preview, now, now + MESSAGE_DURATION_MS, false);
             if (mc.getSoundManager() != null) {
-                mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35f, 0.45f));
+                mc.getSoundManager().play(com.strenthphone.compat.Mc.uiSound(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35f, 0.45f));
             }
         });
     }
@@ -127,7 +126,7 @@ public final class PhoneNotificationManager {
             long now = System.currentTimeMillis();
             this.activeMessage = new MessageToast(title, preview, now, now + MESSAGE_DURATION_MS, false, groupId);
             if (mc.getSoundManager() != null) {
-                mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35f, 0.45f));
+                mc.getSoundManager().play(com.strenthphone.compat.Mc.uiSound(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35f, 0.45f));
             }
         });
     }
@@ -280,7 +279,7 @@ public final class PhoneNotificationManager {
             long now = System.currentTimeMillis();
             this.activeGameInvite = new IncomingGameInviteBanner(inviteId, fromUuid, display, now, now + GAME_INVITE_TIMEOUT_MS);
             if (mc.getSoundManager() != null) {
-                mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.45f, 0.5f));
+                mc.getSoundManager().play(com.strenthphone.compat.Mc.uiSound(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.45f, 0.5f));
             }
         });
     }
@@ -352,7 +351,7 @@ public final class PhoneNotificationManager {
         this.activeMessage = new MessageToast("System", "Test", now, now + 3600L, true);
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc != null && mc.getSoundManager() != null) {
-            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35f, 0.35f));
+            mc.getSoundManager().play(com.strenthphone.compat.Mc.uiSound(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35f, 0.35f));
         }
     }
 
@@ -382,10 +381,10 @@ public final class PhoneNotificationManager {
                 if (now - lastRingChimeMs >= RING_CHIME_INTERVAL_MS) {
                     lastRingChimeMs = now;
                     secondChimeDueMs = now + 220L;
-                    mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 1.2f, 0.55f));
+                    mc.getSoundManager().play(com.strenthphone.compat.Mc.uiSound(SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 1.2f, 0.55f));
                 } else if (secondChimeDueMs > 0L && now >= secondChimeDueMs) {
                     secondChimeDueMs = 0L;
-                    mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 1.5f, 0.55f));
+                    mc.getSoundManager().play(com.strenthphone.compat.Mc.uiSound(SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 1.5f, 0.55f));
                 }
             }
         }

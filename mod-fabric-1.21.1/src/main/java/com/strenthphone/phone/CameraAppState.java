@@ -5,7 +5,6 @@ import com.strenthphone.StrenthphoneClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -559,8 +558,7 @@ public final class CameraAppState {
         if (pendingFullPhoto) {
             pendingFullPhoto = false;
             try {
-                NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(fb);
-                cameraWorker.execute(() -> {
+                Pixels.screenshot(fb, nativeImage -> cameraWorker.execute(() -> {
                     try (NativeImage img = nativeImage) {
                         BufferedImage photo = new BufferedImage(960, 960, BufferedImage.TYPE_INT_ARGB);
                         int[] dst = ((DataBufferInt) photo.getRaster().getDataBuffer()).getData();
@@ -570,7 +568,7 @@ public final class CameraAppState {
                     } finally {
                         photoInFlight.set(false);
                     }
-                });
+                }));
             } catch (Exception ignored) {
                 photoInFlight.set(false);
             }
@@ -602,8 +600,7 @@ public final class CameraAppState {
         long recordInterval = quality == 0 ? 84_000_000L : (quality == 1 ? 64_000_000L : 58_000_000L);
 
         try {
-            NativeImage nativeImage = ScreenshotRecorder.takeScreenshot(fb);
-            cameraWorker.execute(() -> {
+            Pixels.screenshot(fb, nativeImage -> cameraWorker.execute(() -> {
                 try (NativeImage img = nativeImage) {
                     if (capturePreview) {
                         if (fastSample) {
@@ -642,7 +639,7 @@ public final class CameraAppState {
                 } finally {
                     previewInFlight.set(false);
                 }
-            });
+            }));
         } catch (Exception ignored) {
             previewInFlight.set(false);
         }
@@ -684,7 +681,7 @@ public final class CameraAppState {
             int sy = Math.min(maxY, Math.max(0, (int) (sy0 + y * scaleY)));
             int row = y * outW;
             for (int x = 0; x < outW; x++) {
-                dst[row + x] = alphaMask | (Pixels.swapRedBlue(src.getColor(xLut[x], sy)) & 0x00FFFFFF);
+                dst[row + x] = alphaMask | (Pixels.getArgb(src, xLut[x], sy) & 0x00FFFFFF);
             }
         }
     }
@@ -742,10 +739,10 @@ public final class CameraAppState {
                 int wx = wxLut[x];
                 int iwx = 256 - wx;
 
-                int c00 = Pixels.swapRedBlue(src.getColor(x0, y0));
-                int c10 = Pixels.swapRedBlue(src.getColor(x1, y0));
-                int c01 = Pixels.swapRedBlue(src.getColor(x0, y1));
-                int c11 = Pixels.swapRedBlue(src.getColor(x1, y1));
+                int c00 = Pixels.getArgb(src, x0, y0);
+                int c10 = Pixels.getArgb(src, x1, y0);
+                int c01 = Pixels.getArgb(src, x0, y1);
+                int c11 = Pixels.getArgb(src, x1, y1);
 
                 int r = ((((c00 >> 16) & 0xFF) * iwx + ((c10 >> 16) & 0xFF) * wx) * iwy
                         + (((c01 >> 16) & 0xFF) * iwx + ((c11 >> 16) & 0xFF) * wx) * wy) >>> 16;

@@ -1,6 +1,7 @@
 package com.strenthphone.mixin;
 
 import com.strenthphone.render.ThirdPersonPhoneRenderer;
+import com.strenthphone.render.RenderQueue;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.state.WorldRenderState;
@@ -22,6 +23,6 @@ public abstract class WorldRendererMixin {
         if (renderStates == null || renderStates.cameraRenderState == null || renderStates.cameraRenderState.pos == null) {
             return;
         }
-        ThirdPersonPhoneRenderer.renderPlacedPhones(matrices, queue, renderStates.cameraRenderState.pos);
+        ThirdPersonPhoneRenderer.renderPlacedPhones(matrices, new RenderQueue(queue), renderStates.cameraRenderState.pos);
     }
 }
