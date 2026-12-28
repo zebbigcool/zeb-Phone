@@ -4901,7 +4901,7 @@ public final class PhoneScreen extends Screen {
                 if (input.key() == InputConstants.KEY_BACKSPACE && !to.isEmpty()) {
                     messagesAppState.searchQuery = to.substring(0, to.length() - 1);
                     canvasDirty = true;
-                } else if (input.key() == InputConstants.KEY_ENTER && to.matches("\\w{1,16}")) {
+                } else if ((input.key() == InputConstants.KEY_RETURN || input.key() == InputConstants.KEY_NUMPADENTER) && to.matches("\\w{1,16}")) {
                     messagesAppState.searchQuery = "";
                     messagesAppState.openChat(to, StrenthphoneClient.messages());
                     StrenthphoneClient.relay().ackReadAsync(to);
