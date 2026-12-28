@@ -35,6 +35,10 @@ public final class ExtraApps {
         return action;
     }
 
+    public static void strangerAudio(com.google.gson.JsonArray packets) {
+        STRANGERS.hear(packets);
+    }
+
     /** Runs every game tick, whether or not the phone is out. */
     public static void tick(String server, String dimension, double x, double y, double z) {
         FIND_MY.tick(server, dimension, x, y, z);

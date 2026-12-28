@@ -1,11 +1,14 @@
 package com.strenthphone.render;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.strenthphone.StrenthphoneClient;
+import com.strenthphone.audio.CallAudio;
 
 import java.awt.*;
 import java.net.URLEncoder;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.List;
@@ -27,6 +30,9 @@ final class StrangerApp implements ExtraApp {
     private String draft = "";
     private long lastPoll;
     private long lastOpen;
+    /** Live only while a chat is on screen. */
+    private volatile CallAudio audio;
+    private boolean muted;
 
     private void send(String action, String text) {
         if (StrenthphoneClient.relay() == null) {
@@ -59,6 +65,7 @@ final class StrangerApp implements ExtraApp {
     }
 
     private void leave() {
+        stopVoice();
         if (joined) {
             joined = false;
             send("leave", null);
@@ -70,11 +77,60 @@ final class StrangerApp implements ExtraApp {
         draft = "";
     }
 
+    private void startVoice() {
+        // Server relays the sound, so neither side learns who or where the other is.
+        List<String> batch = new ArrayList<>();
+        CallAudio voice = new CallAudio(frame -> {
+            batch.add(Base64.getEncoder().encodeToString(frame));
+            if (batch.size() >= 3) {
+                JsonObject out = new JsonObject();
+                out.addProperty("type", "RANDOM_AUDIO");
+                JsonArray packets = new JsonArray();
+                batch.forEach(packets::add);
+                out.add("a", packets);
+                batch.clear();
+                StrenthphoneClient.relay().sendRandomAudio(out);
+            }
+        });
+        voice.muted = muted;
+        audio = voice;
+        voice.start();
+    }
+
+    private void stopVoice() {
+        CallAudio voice = audio;
+        audio = null;
+        if (voice != null) {
+            voice.close();
+        }
+    }
+
+    void hear(JsonArray packets) {
+        CallAudio voice = audio;
+        if (voice == null) {
+            return;
+        }
+        for (JsonElement packet : packets) {
+            byte[] frame = Base64.getDecoder().decode(packet.getAsString());
+            if (frame.length > 1 && frame[0] == 1) {
+                voice.receive(ByteBuffer.wrap(frame, 1, frame.length - 1));
+            }
+        }
+    }
+
     void tick() {
+        long now = System.currentTimeMillis();
+        boolean inCall = StrenthphoneClient.phoneAppState().isInVoiceCall() || StrenthphoneClient.faceTimeAppState().isInCall();
+        // The mic is never live unless this app is showing a chat.
+        boolean talk = joined && state.equals("chatting") && now - lastOpen < 1_000 && !inCall;
+        if (talk && audio == null) {
+            startVoice();
+        } else if (!talk) {
+            stopVoice();
+        }
         if (!joined) {
             return;
         }
-        long now = System.currentTimeMillis();
         if (now - lastOpen > 8_000) {
             leave();
         } else if (now - lastPoll > 1_000 && !state.equals("left") && !state.equals("banned")) {
@@ -83,6 +139,7 @@ final class StrangerApp implements ExtraApp {
     }
 
     private void start(String action) {
+        stopVoice();
         joined = true;
         state = "searching";
         lines = List.of();
@@ -106,6 +163,8 @@ final class StrangerApp implements ExtraApp {
             ExtraApps.centred(g, "Your name is hidden until you reveal it.", 15, Font.PLAIN, Color.GRAY, w / 2, 336);
             ExtraApps.centred(g, "Don't share anything personal.", 15, Font.PLAIN, Color.GRAY, w / 2, 358);
             ExtraApps.button(g, "Start", 90, 400, w - 180, 56, BLUE, Color.WHITE);
+            ExtraApps.button(g, muted ? "Mic: Muted" : "Mic: On", 90, 470, w - 180, 48, GREY, muted ? RED : Color.BLACK);
+            ExtraApps.centred(g, "With the mic on, strangers hear you as soon as you match.", 14, Font.PLAIN, Color.GRAY, w / 2, 548);
             ExtraApps.homeBar(g);
             return;
         }
@@ -117,6 +176,7 @@ final class StrangerApp implements ExtraApp {
                     youRevealed ? GREY : BLUE, youRevealed ? Color.GRAY : Color.WHITE);
             ExtraApps.button(g, "Report", w - 120, 118, 100, 40, GREY, RED);
         }
+        ExtraApps.button(g, muted ? "Unmute" : "Mute", w - 112, 72, 92, 36, muted ? RED : GREY, muted ? Color.WHITE : Color.BLACK);
         String status = switch (state) {
             case "searching" -> "Looking for someone\u2026";
             case "left" -> "Stranger has left.";
@@ -178,6 +238,16 @@ final class StrangerApp implements ExtraApp {
         if (!joined) {
             if (ExtraApps.in(mx, my, 90, 400, w - 180, 56)) {
                 start("join");
+            } else if (ExtraApps.in(mx, my, 90, 470, w - 180, 48)) {
+                muted = !muted;
+            }
+            return;
+        }
+        if (ExtraApps.in(mx, my, w - 112, 72, 92, 36)) {
+            muted = !muted;
+            CallAudio voice = audio;
+            if (voice != null) {
+                voice.muted = muted;
             }
             return;
         }
@@ -191,6 +261,7 @@ final class StrangerApp implements ExtraApp {
         } else if (matched && !youRevealed && ExtraApps.in(mx, my, 132, 118, 170, 40)) {
             send("reveal", null);
         } else if (matched && ExtraApps.in(mx, my, w - 120, 118, 100, 40)) {
+            stopVoice();
             send("report", null);
             joined = false;
             state = "idle";
@@ -228,6 +299,6 @@ final class StrangerApp implements ExtraApp {
     @Override
     public int stateHash() {
         lastOpen = System.currentTimeMillis();
-        return Objects.hash(joined, state, lines, youRevealed, strangerName, draft);
+        return Objects.hash(joined, state, lines, youRevealed, strangerName, draft, muted);
     }
 }

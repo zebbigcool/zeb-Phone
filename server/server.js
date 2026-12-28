@@ -457,6 +457,15 @@ function onFrame(me, conn, text) {
   delete out.toUuid;
   delete out.toUuids;
 
+  if (f.type === 'RANDOM_AUDIO') {
+    // Forwarded with nothing about the sender, so random chat stays anonymous.
+    const room = randomSeats.get(me)?.room;
+    if (!room || room.closed || !Array.isArray(f.a) || f.a.length > 10) return;
+    if (!f.a.every((x) => typeof x === 'string' && x.length <= 600)) return;
+    push(room.ids.find((id) => id !== me), { type: 'RANDOM_AUDIO', a: f.a });
+    return;
+  }
+
   if (f.type === 'PHONE_STATE') {
     if (!Array.isArray(f.toUuids)) return;
     for (const to of f.toUuids.slice(0, 24)) if (user(to) && !blocked(me, to)) push(to, out);

@@ -662,6 +662,10 @@ public final class RelayClient {
         });
     }
 
+    public void sendRandomAudio(JsonObject frame) {
+        sendWsJson(frame);
+    }
+
     public void apiPostAsync(String path) {
         executor.execute(() -> {
             if (accessToken != null) {
@@ -3189,6 +3193,11 @@ public final class RelayClient {
         }
         String type = ev.get("type").getAsString();
         switch (type) {
+            case "RANDOM_AUDIO" -> {
+                if (ev.has("a") && ev.get("a").isJsonArray()) {
+                    com.strenthphone.render.ExtraApps.strangerAudio(ev.getAsJsonArray("a"));
+                }
+            }
             case "CHAT_MESSAGE" -> {
                 if (!ev.has("message") || !ev.get("message").isJsonObject()) {
                     return;
