@@ -650,6 +650,26 @@ public final class RelayClient {
         });
     }
 
+    /** For the extra apps. The reply arrives on the network thread. */
+    public void apiGetAsync(String pathAndQuery, Consumer<JsonObject> onReply) {
+        executor.execute(() -> {
+            if (accessToken != null) {
+                JsonObject reply = getJson(baseUrl() + pathAndQuery, true);
+                if (reply != null) {
+                    onReply.accept(reply);
+                }
+            }
+        });
+    }
+
+    public void apiPostAsync(String path) {
+        executor.execute(() -> {
+            if (accessToken != null) {
+                sendJsonRaw("POST", baseUrl() + path, new JsonObject(), true);
+            }
+        });
+    }
+
     public void sendFriendRequestAsync(String username, BiConsumer<Boolean, String> feedback) {
         executor.execute(() -> {
             if (accessToken == null) {

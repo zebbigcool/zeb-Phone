@@ -1083,6 +1083,9 @@ public final class PhoneScreen extends Screen {
         }
         h = 31 * h + com.strenthphone.render.CallPip.stateHash(pipOpenApp());
         h = 31 * h + com.strenthphone.render.ShareSheet.stateHash();
+        if (com.strenthphone.render.ExtraApps.get(pipOpenApp()) != null) {
+            h = 31 * h + com.strenthphone.render.ExtraApps.get(pipOpenApp()).stateHash();
+        }
         if (activeApp != PhoneApp.LIBRARY) {
             com.strenthphone.render.ShareSheet.close();
         }
@@ -1092,6 +1095,25 @@ public final class PhoneScreen extends Screen {
             com.strenthphone.render.MessagesAppRenderer.stopViewerAudio();
         }
         return h;
+    }
+
+    private void runExtraAction() {
+        var action = com.strenthphone.render.ExtraApps.takeAction();
+        if (action == null) {
+            return;
+        }
+        String name = action.username();
+        if (action.kind() == com.strenthphone.render.ExtraApps.Kind.MESSAGE) {
+            launchApp(PhoneApp.MESSAGES, appOriginX, appOriginY, appOriginSize);
+            messagesAppState.openChat(name, StrenthphoneClient.messages());
+        } else if (action.kind() == com.strenthphone.render.ExtraApps.Kind.CALL) {
+            launchApp(PhoneApp.PHONE, appOriginX, appOriginY, appOriginSize);
+            phoneAppState.startVoiceCall(name, StrenthphoneClient.phoneData());
+        } else {
+            launchApp(PhoneApp.VIDEO, appOriginX, appOriginY, appOriginSize);
+            faceTimeAppState.startCall(name);
+        }
+        appOpenTarget = 1.0f;
     }
 
     private PhoneApp pipOpenApp() {
@@ -2089,6 +2111,12 @@ public final class PhoneScreen extends Screen {
         }
         if (activeApp == PhoneApp.CAMERA) {
             return handleCameraAppClick(mx, my);
+        }
+        if (com.strenthphone.render.ExtraApps.get(activeApp) != null) {
+            com.strenthphone.render.ExtraApps.get(activeApp).click(mx, my);
+            runExtraAction();
+            canvasDirty = true;
+            return true;
         }
         if (activeApp == PhoneApp.LIBRARY) {
             return handleLibraryAppClick(mx, my);
@@ -4636,6 +4664,16 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
+        com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE) {
+            if (input.key() == GLFW.GLFW_KEY_BACKSPACE) {
+                extra.backspace();
+            } else if (input.key() == GLFW.GLFW_KEY_ENTER) {
+                extra.enter();
+            }
+            canvasDirty = true;
+            return true;
+        }
         if (com.strenthphone.render.ShareSheet.isOpen() && activeApp == PhoneApp.LIBRARY) {
             if (input.key() == GLFW.GLFW_KEY_BACKSPACE) {
                 com.strenthphone.render.ShareSheet.backspace();
@@ -5136,6 +5174,14 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent input) {
+        com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (extra != null) {
+            if (input.isAllowedChatCharacter()) {
+                extra.type(input.codepointAsString());
+                canvasDirty = true;
+            }
+            return true;
+        }
         if (com.strenthphone.render.ShareSheet.isOpen() && activeApp == PhoneApp.LIBRARY) {
             if (input.isAllowedChatCharacter()) {
                 com.strenthphone.render.ShareSheet.type(input.codepointAsString());

@@ -650,6 +650,111 @@ route('POST', `/v1/minetok/users/${ID}/follow`, (c) => {
 
 route('POST', '/v1/calls/turn-credentials', (c) => turnCredentials(c.me));
 
+// ---------- Find My ----------
+
+// Held in memory only: positions are never written to disk.
+const locations = new Map(); // uuid -> {world, dimension, x, y, z, at}
+
+function findMy(me, q) {
+  const world = String(q.get('world') || '').slice(0, 64);
+  const now = Date.now();
+  const [x, y, z] = ['x', 'y', 'z'].map((k) => Math.round(Number(q.get(k))));
+  if (q.get('share') === '1' && world && [x, y, z].every(Number.isFinite)) {
+    locations.set(me, { world, dimension: String(q.get('dimension') || '').slice(0, 80), x, y, z, at: now });
+  } else {
+    locations.delete(me);
+  }
+  const players = [];
+  for (const [id, l] of locations) {
+    if (now - l.at > 15_000 || !user(id)) locations.delete(id);
+    else if (id !== me && world && l.world === world && !blocked(me, id)) {
+      players.push({ uuid: id, username: db.users[id].username, dimension: l.dimension, x: l.x, y: l.y, z: l.z });
+    }
+  }
+  return { players };
+}
+
+function reportUser(me, id) {
+  limit('report:' + me, 5, 600_000);
+  if (!user(id) || id === me) fail(404, 'Unknown player');
+  console.log(`Report: player ${db.users[id].username} from ${db.users[me].username}`);
+  return { ok: true };
+}
+
+// ---------- random chat ----------
+
+const randomSeats = new Map(); // uuid -> {room, seen}
+const randomBans = new Map(); // uuid -> {by: Set, until}
+
+function leaveRandom(me) {
+  const seat = randomSeats.get(me);
+  randomSeats.delete(me);
+  const room = seat?.room;
+  if (room) room.closed = true;
+}
+
+function random(me, q) {
+  const action = q.get('action');
+  const now = Date.now();
+  for (const [id, seat] of randomSeats) if (now - seat.seen > 10_000) leaveRandom(id);
+  if ((randomBans.get(me)?.until || 0) > now) return { state: 'banned' };
+  if (action === 'leave') {
+    leaveRandom(me);
+    return { state: 'idle' };
+  }
+  if (action === 'next') {
+    limit('randomnext:' + me, 20, 60_000);
+    leaveRandom(me);
+  }
+  let seat = randomSeats.get(me);
+  if (!seat) {
+    if (action !== 'join' && action !== 'next') return { state: 'idle' };
+    seat = { room: null, seen: now, since: now };
+    randomSeats.set(me, seat);
+  }
+  seat.seen = now;
+  if (!seat.room) {
+    for (const [id, other] of randomSeats) {
+      if (id === me || other.room || blocked(me, id)) continue;
+      const room = { ids: [me, id], messages: [], revealed: new Set(), closed: false };
+      seat.room = room;
+      other.room = room;
+      break;
+    }
+  }
+  const room = seat.room;
+  if (!room) return { state: 'searching' };
+  const stranger = room.ids.find((id) => id !== me);
+  if (action === 'say' && !room.closed) {
+    limit('randomsay:' + me, 20, 30_000);
+    const text = String(q.get('text') || '').trim().slice(0, 200);
+    if (text) room.messages.push({ from: me, text });
+    if (room.messages.length > 100) room.messages.shift();
+  }
+  if (action === 'reveal') room.revealed.add(me);
+  if (action === 'report') {
+    limit('report:' + me, 5, 600_000);
+    const record = randomBans.get(stranger) || { by: new Set(), until: 0 };
+    record.by.add(me);
+    if (record.by.size >= 3) record.until = now + DAY;
+    randomBans.set(stranger, record);
+    console.log(`Report: random chat ${db.users[stranger]?.username} from ${db.users[me].username}: `
+      + JSON.stringify(room.messages.slice(-10).map((m) => [db.users[m.from]?.username, m.text])));
+    leaveRandom(me);
+    return { state: 'idle' };
+  }
+  return {
+    state: room.closed ? 'left' : 'chatting',
+    messages: room.messages.map((m) => ({ you: m.from === me, text: m.text })),
+    youRevealed: room.revealed.has(me),
+    strangerName: room.revealed.has(stranger) ? db.users[stranger]?.username : null,
+  };
+}
+
+route('GET', '/v1/findmy', (c) => findMy(c.me, c.q));
+route('POST', `/v1/users/${ID}/report`, (c) => reportUser(c.me, c.params[0]));
+route('GET', '/v1/random', (c) => random(c.me, c.q));
+
 function readBody(req, max) {
   return new Promise((resolve, reject) => {
     const parts = [];

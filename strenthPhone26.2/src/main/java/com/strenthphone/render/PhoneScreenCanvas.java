@@ -1097,6 +1097,10 @@ public final class PhoneScreenCanvas {
             boolean phoneOnRight,
             boolean draggingHomeBar
     ) {
+        if (ExtraApps.get(app) != null) {
+            ExtraApps.get(app).draw(g, this::renderStatusBar);
+            return;
+        }
         if (app == PhoneApp.PHONE) {
             phoneAppRenderer.render(g, mx, my, phoneAppState, animTime, draggingHomeBar, this::renderStatusBar);
             return;

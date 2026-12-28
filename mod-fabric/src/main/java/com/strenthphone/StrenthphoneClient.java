@@ -40,6 +40,11 @@ import org.slf4j.LoggerFactory;
 
 public final class StrenthphoneClient implements ClientModInitializer {
     public static final String MOD_ID = "strenthphone";
+
+    /** "ResourceKey[minecraft:dimension / minecraft:the_nether]" to "minecraft:the_nether". */
+    private static String dimensionId(String key) {
+        return key.substring(key.lastIndexOf(' ') + 1).replace("]", "");
+    }
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Identifier WHITE_TEXTURE = Identifier.of(MOD_ID, "dynamic/white");
 
@@ -168,6 +173,11 @@ public final class StrenthphoneClient implements ClientModInitializer {
             }
             relay.tickCall(client.world != null);
             relay.tickPhonePresence(client);
+            if (client.player != null) {
+                var server = client.getCurrentServerEntry();
+                com.strenthphone.render.ExtraApps.tick(server == null ? null : server.address, dimensionId(client.world.getRegistryKey().toString()),
+                        client.player.getX(), client.player.getY(), client.player.getZ());
+            }
 
             VoiceAudioEngine.CompletedVoice completedVoice = voiceAudio.pollCompleted();
             if (completedVoice != null && completedVoice.peerUsername() != null) {

@@ -1,0 +1,22 @@
+package com.strenthphone.render;
+
+import java.awt.*;
+
+/** A self-contained app: it draws itself and handles its own input. */
+public interface ExtraApp {
+    void draw(Graphics2D g, PhoneAppRenderer.StatusBarDrawer statusBar);
+
+    void click(float mx, float my);
+
+    default void type(String character) {
+    }
+
+    default void backspace() {
+    }
+
+    default void enter() {
+    }
+
+    /** Called every frame while open; a changed value repaints the screen. */
+    int stateHash();
+}

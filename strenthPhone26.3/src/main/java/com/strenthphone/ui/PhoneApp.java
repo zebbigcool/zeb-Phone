@@ -17,6 +17,8 @@ public enum PhoneApp {
     FLAPPY_CRAFT("Flappy Craft", "flappy", false, 0),
     TIC_TAC_TOE("Tic-Tac-Toe", "tictactoe", false, 0),
     MINE_SLITHER("MineSlither", "slither", false, 0),
+    FIND_MY("Find My", "findmy", false, 0),
+    STRANGERS("Strangers", "strangers", false, 0),
     STORE("App Store", "store", true, 0),
     SETTINGS("Settings", "settings", true, 0),
     MESSAGES("Messages", "messages", true, 0);
