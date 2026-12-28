@@ -503,7 +503,7 @@ public final class PhotoLibraryStore {
         }
         ioExecutor.submit(() -> {
             try {
-                if (imageBytes.length > 16 && imageBytes[0] == \'M\' && imageBytes[1] == \'T\' && imageBytes[2] == \'K\' && imageBytes[3] == \'1\') {
+                if (imageBytes.length > 16 && imageBytes[0] == 'M' && imageBytes[1] == 'T' && imageBytes[2] == 'K' && imageBytes[3] == '1') {
                     saveReceivedVideo(imageBytes, onSaved);
                     return;
                 }
