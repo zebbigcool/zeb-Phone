@@ -4693,7 +4693,7 @@ public final class PhoneScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
-        if (extra != null && input.key() != InputConstants.KEY_ESCAPE) {
+        if (extra != null && extra.typing() && input.key() != InputConstants.KEY_ESCAPE) {
             if (input.key() == InputConstants.KEY_BACKSPACE) {
                 extra.backspace();
             } else if (input.key() == InputConstants.KEY_RETURN || input.key() == InputConstants.KEY_NUMPADENTER) {

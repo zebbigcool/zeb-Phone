@@ -8,6 +8,11 @@ public interface ExtraApp {
 
     void click(float mx, float my);
 
+    /** True while a text box has focus; otherwise keys such as L keep their normal job. */
+    default boolean typing() {
+        return false;
+    }
+
     default void type(String character) {
     }
 

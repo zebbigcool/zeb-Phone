@@ -30,6 +30,8 @@ final class StrangerApp implements ExtraApp {
     private String draft = "";
     private long lastPoll;
     private long lastOpen;
+    /** Set by tapping the message box. */
+    private boolean typing;
     /** Live only while a chat is on screen. */
     private volatile CallAudio audio;
     private boolean muted;
@@ -146,6 +148,7 @@ final class StrangerApp implements ExtraApp {
         strangerName = null;
         youRevealed = false;
         draft = "";
+        typing = false;
         send(action, null);
     }
 
@@ -226,7 +229,7 @@ final class StrangerApp implements ExtraApp {
         g.setColor(new Color(0xF2, 0xF2, 0xF7));
         g.fillRoundRect(16, INPUT_Y, w - 116, 46, 46, 46);
         String shown = draft.length() > 30 ? draft.substring(draft.length() - 30) : draft;
-        ExtraApps.text(g, draft.isEmpty() ? (chatting ? "Type a message" : "") : shown + "|", 16, Font.PLAIN,
+        ExtraApps.text(g, draft.isEmpty() ? (typing() ? "|" : chatting ? "Tap to type" : "") : typing() ? shown + "|" : shown, 16, Font.PLAIN,
                 draft.isEmpty() ? Color.GRAY : Color.BLACK, 34, INPUT_Y + 29);
         ExtraApps.button(g, "Send", w - 90, INPUT_Y, 74, 46, chatting ? BLUE : GREY, Color.WHITE);
         ExtraApps.homeBar(g);
@@ -235,6 +238,8 @@ final class StrangerApp implements ExtraApp {
     @Override
     public void click(float mx, float my) {
         int w = PhoneScreenCanvas.WIDTH;
+        // Tapping the box or Send keeps the keyboard; tapping anywhere else gives it back.
+        typing = joined && ExtraApps.in(mx, my, 16, INPUT_Y, w - 32, 46);
         if (!joined) {
             if (ExtraApps.in(mx, my, 90, 400, w - 180, 56)) {
                 start("join");
@@ -275,8 +280,13 @@ final class StrangerApp implements ExtraApp {
     }
 
     @Override
+    public boolean typing() {
+        return typing && joined && state.equals("chatting");
+    }
+
+    @Override
     public void type(String character) {
-        if (joined && draft.length() < 200) {
+        if (typing() && draft.length() < 200) {
             draft += character;
         }
     }
@@ -298,7 +308,11 @@ final class StrangerApp implements ExtraApp {
 
     @Override
     public int stateHash() {
-        lastOpen = System.currentTimeMillis();
-        return Objects.hash(joined, state, lines, youRevealed, strangerName, draft, muted);
+        long now = System.currentTimeMillis();
+        if (now - lastOpen > 500) {
+            typing = false; // the app was closed, so start without the keyboard
+        }
+        lastOpen = now;
+        return Objects.hash(joined, state, lines, youRevealed, strangerName, draft, muted, typing);
     }
 }
