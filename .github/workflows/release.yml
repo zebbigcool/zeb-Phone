@@ -1,4 +1,5 @@
 name: Release
+# Builds a jar for every folder that has a gradle.properties.
 on:
   push:
     tags: ['v*']
