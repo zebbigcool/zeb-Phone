@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import com.strenthphone.render.Num;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.Direction;
@@ -243,12 +244,12 @@ public final class CameraAppState {
             double horiz = Math.sqrt(dx * dx + dz * dz);
             this.tripodYaw = horiz > 0.05 ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : (pYaw + 180.0f);
             this.tripodPitch = horiz > 0.05
-                    ? Mth.clamp((float) Math.toDegrees(-Math.atan2(dy, horiz)), -38.0f, 30.0f)
+                    ? Num.clamp((float) Math.toDegrees(-Math.atan2(dy, horiz)), -38.0f, 30.0f)
                     : 0.0f;
             this.tripodModelYaw = this.tripodYaw;
         } else {
             this.tripodYaw = pYaw;
-            this.tripodPitch = Mth.clamp(pPitch, -38.0f, 30.0f);
+            this.tripodPitch = Num.clamp(pPitch, -38.0f, 30.0f);
             this.tripodModelYaw = pYaw + 180.0f;
         }
 

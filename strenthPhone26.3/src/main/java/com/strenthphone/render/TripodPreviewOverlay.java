@@ -6,7 +6,6 @@ import com.strenthphone.phone.CameraAppState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -70,8 +69,8 @@ public final class TripodPreviewOverlay {
         }
         this.hudTexture = new LinearDynamicTexture("strenthphone_tripod_hud", CANVAS_W, CANVAS_H);
         this.feedTexture = new LinearDynamicTexture("strenthphone_tripod_live", FEED_W, FEED_H);
-        client.getTextureManager().register(HUD_TEXTURE_ID, this.hudTexture);
-        client.getTextureManager().register(LIVE_FEED_TEXTURE_ID, this.feedTexture);
+        this.hudTexture.register(HUD_TEXTURE_ID);
+        this.feedTexture.register(LIVE_FEED_TEXTURE_ID);
         this.registered = true;
     }
 
@@ -92,7 +91,7 @@ public final class TripodPreviewOverlay {
 
         boolean showPreview = placed && cam.isTripodPreviewOpen();
         long nowNanos = System.nanoTime();
-        float dt = lastFrameNanos == 0L ? 0.016f : Mth.clamp((nowNanos - lastFrameNanos) / 1_000_000_000.0f, 0.001f, 0.08f);
+        float dt = lastFrameNanos == 0L ? 0.016f : Num.clamp((nowNanos - lastFrameNanos) / 1_000_000_000.0f, 0.001f, 0.08f);
         lastFrameNanos = nowNanos;
 
         float target = showPreview ? 1.0f : 0.0f;
@@ -117,18 +116,7 @@ public final class TripodPreviewOverlay {
         int drawX = sw - drawW - 10;
         int drawY = 10;
 
-        context.blit(
-                RenderPipelines.GUI_TEXTURED,
-                HUD_TEXTURE_ID,
-                drawX,
-                drawY,
-                0.0f,
-                0.0f,
-                drawW,
-                drawH,
-                drawW,
-                drawH
-        );
+        LinearDynamicTexture.drawHud(context, HUD_TEXTURE_ID, drawX, drawY, drawW, drawH);
     }
 
     private void uploadLiveFeedIfNeeded(CameraAppState cam) {
@@ -167,13 +155,13 @@ public final class TripodPreviewOverlay {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-        float alpha = Mth.clamp(appearAnim * 1.25f, 0.0f, 1.0f);
+        float alpha = Num.clamp(appearAnim * 1.25f, 0.0f, 1.0f);
         g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
 
         float cardW = 328.0f;
         float cardH = 388.0f;
-        float slideX = (1.0f - Mth.clamp(eased, 0.0f, 1.06f)) * 72.0f;
-        float scale = Mth.lerp(Mth.clamp(eased, 0.0f, 1.04f), 0.88f, 1.0f);
+        float slideX = (1.0f - Num.clamp(eased, 0.0f, 1.06f)) * 72.0f;
+        float scale = Mth.lerp(Num.clamp(eased, 0.0f, 1.04f), 0.88f, 1.0f);
 
         float rightAnchor = CANVAS_W - 14.0f;
         float topAnchor = 14.0f;
@@ -201,7 +189,7 @@ public final class TripodPreviewOverlay {
         }
 
         if (cam.shutterFlashAlpha > 0.02f) {
-            int fa = Mth.clamp(Math.round(cam.shutterFlashAlpha * 220.0f), 0, 220);
+            int fa = Num.clamp(Math.round(cam.shutterFlashAlpha * 220.0f), 0, 220);
             g.setColor(new Color(255, 255, 255, fa));
             g.fill(cardShape);
         }
@@ -335,14 +323,14 @@ public final class TripodPreviewOverlay {
     }
 
     private static float easeOutCubic(float t) {
-        float inv = 1.0f - Mth.clamp(t, 0.0f, 1.0f);
+        float inv = 1.0f - Num.clamp(t, 0.0f, 1.0f);
         return 1.0f - inv * inv * inv;
     }
 
     private static float easeOutBack(float t) {
         float c1 = 1.25f;
         float c3 = c1 + 1.0f;
-        float x = Mth.clamp(t, 0.0f, 1.0f) - 1.0f;
+        float x = Num.clamp(t, 0.0f, 1.0f) - 1.0f;
         return 1.0f + c3 * x * x * x + c1 * x * x;
     }
 

@@ -155,7 +155,7 @@ public final class CompassAppRenderer {
         g.setColor(new Color(0x28, 0x28, 0x2E));
         g.fill(new Ellipse2D.Float(cx - 56, cy - 56, 112, 112));
 
-        float levelOffY = Mth.clamp(pitch / 90.0f, -1.0f, 1.0f) * 26.0f;
+        float levelOffY = Num.clamp(pitch / 90.0f, -1.0f, 1.0f) * 26.0f;
         boolean level = Math.abs(pitch) < 4.5f;
         g.setColor(level ? new Color(0x30, 0xD1, 0x58, 90) : new Color(255, 255, 255, 34));
         g.fill(new Ellipse2D.Float(cx - 18, cy + levelOffY - 18, 36, 36));

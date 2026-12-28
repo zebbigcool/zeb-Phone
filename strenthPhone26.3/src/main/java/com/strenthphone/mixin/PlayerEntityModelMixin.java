@@ -3,6 +3,7 @@ package com.strenthphone.mixin;
 import com.strenthphone.StrenthphoneClient;
 import com.strenthphone.phone.CameraAppState;
 import com.strenthphone.render.ThirdPersonPhoneRenderer;
+import com.strenthphone.render.Num;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -54,11 +55,11 @@ public abstract class PlayerEntityModelMixin extends HumanoidModel<AvatarRenderS
 
             float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (len > 0.05f) {
-                float cosAngle = Mth.clamp(dy / len, -1.0f, 1.0f);
+                float cosAngle = Num.clamp(dy / len, -1.0f, 1.0f);
                 arm.xRot = -(float) Math.acos(cosAngle);
                 arm.yRot = (float) Math.atan2(-dx, -dz);
                 arm.zRot = phoneOnRight ? -0.06f : 0.06f;
-                arm.yScale = Mth.clamp(len / 0.66f, 1.05f, 3.15f);
+                arm.yScale = Num.clamp(len / 0.66f, 1.05f, 3.15f);
             }
             return;
         }
@@ -68,9 +69,9 @@ public abstract class PlayerEntityModelMixin extends HumanoidModel<AvatarRenderS
             return;
         }
         ModelPart arm = held.phoneOnRight() ? this.rightArm : this.leftArm;
-        float targetPitch = Mth.clamp(-1.42f + this.head.xRot * 0.65f, -2.35f, -0.55f);
+        float targetPitch = Num.clamp(-1.42f + this.head.xRot * 0.65f, -2.35f, -0.55f);
         float baseYaw = held.phoneOnRight() ? -0.22f : 0.22f;
-        float targetYaw = baseYaw + Mth.clamp(this.head.yRot * 0.55f, -0.45f, 0.45f);
+        float targetYaw = baseYaw + Num.clamp(this.head.yRot * 0.55f, -0.45f, 0.45f);
         float targetRoll = held.phoneOnRight() ? -0.06f : 0.06f;
         float blend = held.openProgress();
         arm.xRot = Mth.lerp(blend, arm.xRot, targetPitch);

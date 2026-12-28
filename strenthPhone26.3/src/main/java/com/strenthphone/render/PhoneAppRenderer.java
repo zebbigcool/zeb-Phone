@@ -443,7 +443,7 @@ public final class PhoneAppRenderer {
         float pulse = 0.5f + 0.5f * (float) Math.sin(animTime * 4.0f);
         if (state.isRingingPulse()) {
             float ringR = 72.0f + pulse * 18.0f;
-            int ringA = Mth.clamp(Math.round((1.0f - pulse) * 90.0f), 10, 100);
+            int ringA = Num.clamp(Math.round((1.0f - pulse) * 90.0f), 10, 100);
             g.setColor(new Color(255, 255, 255, ringA));
             g.setStroke(new BasicStroke(3.0f));
             g.draw(new Ellipse2D.Float(cx - ringR, avatarCy - ringR, ringR * 2.0f, ringR * 2.0f));

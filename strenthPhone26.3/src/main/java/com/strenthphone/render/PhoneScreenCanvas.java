@@ -324,7 +324,7 @@ public final class PhoneScreenCanvas {
             return;
         }
         this.gpuTexture = new LinearDynamicTexture("strenthphone_screen", WIDTH, HEIGHT);
-        client.getTextureManager().register(TEXTURE_ID, this.gpuTexture);
+        this.gpuTexture.register(TEXTURE_ID);
         this.registered = true;
     }
 
@@ -383,7 +383,7 @@ public final class PhoneScreenCanvas {
             applySystemFont(cfg.isMinecraftFont());
         }
 
-        int wpIdx = Mth.clamp(cfg.getWallpaperIndex(), 0, wallpapers.length - 1);
+        int wpIdx = Num.clamp(cfg.getWallpaperIndex(), 0, wallpapers.length - 1);
         BufferedImage wp = wallpapers[wpIdx];
         int[] wpPx = wallpaperPixels[wpIdx];
         WallpaperStore.Wallpaper custom = wallpaperStore.custom();
@@ -419,7 +419,7 @@ public final class PhoneScreenCanvas {
         }
 
         if (unlockProgress > 0.01f) {
-            float homeAlpha = Mth.clamp(unlockProgress, 0.0f, 1.0f);
+            float homeAlpha = Num.clamp(unlockProgress, 0.0f, 1.0f);
             if (homeAlpha < 0.995f) {
                 g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, homeAlpha));
             }
@@ -464,7 +464,7 @@ public final class PhoneScreenCanvas {
                         phoneOnRight
                 );
             } else if (switcherState != null && (switcherState.open || switcherState.progress > 0.005f)) {
-                float sp = Mth.clamp(switcherState.progress, 0.0f, 1.0f);
+                float sp = Num.clamp(switcherState.progress, 0.0f, 1.0f);
                 AffineTransform savedTx = g.getTransform();
                 float bgScale = Mth.lerp(sp, 1.0f, 0.90f);
                 g.translate(WIDTH * 0.5, HEIGHT * 0.5);
@@ -492,7 +492,7 @@ public final class PhoneScreenCanvas {
 
         float brightness = cfg.getBrightness();
         if (brightness < 0.995f) {
-            int dimA = Mth.clamp(Math.round((1.0f - brightness) * 200.0f), 0, 210);
+            int dimA = Num.clamp(Math.round((1.0f - brightness) * 200.0f), 0, 210);
             g.setColor(new Color(0, 0, 0, dimA));
             g.fillRect(0, 0, WIDTH, HEIGHT);
         }
@@ -555,7 +555,7 @@ public final class PhoneScreenCanvas {
         if (visibleH <= 2) {
             return;
         }
-        float alpha = Mth.clamp(1.0f - unlockProgress * 1.12f, 0.0f, 1.0f);
+        float alpha = Num.clamp(1.0f - unlockProgress * 1.12f, 0.0f, 1.0f);
         if (alpha <= 0.01f) {
             return;
         }
@@ -612,7 +612,7 @@ public final class PhoneScreenCanvas {
         }
 
         float pulse = 0.55f + 0.45f * (float) Math.sin(animTime * 3.2f);
-        int hintA = Mth.clamp(Math.round((draggingUnlock ? 0.95f : (0.58f + 0.34f * pulse)) * 255.0f), 0, 255);
+        int hintA = Num.clamp(Math.round((draggingUnlock ? 0.95f : (0.58f + 0.34f * pulse)) * 255.0f), 0, 255);
         float bob = draggingUnlock ? 0.0f : -(float) Math.sin(animTime * 3.2f) * 4.5f;
         String swipeText = draggingUnlock ? "Release to unlock" : "Drag up to unlock";
         drawCenteredText(g, swipeText, fontReg21, WIDTH * 0.5f, 822.0f + bob, new Color(255, 255, 255, hintA), true);
@@ -663,7 +663,7 @@ public final class PhoneScreenCanvas {
             boolean showingBack,
             boolean phoneOnRight
     ) {
-        float p = Mth.clamp(progress, 0.0f, 1.0f);
+        float p = Num.clamp(progress, 0.0f, 1.0f);
 
         AffineTransform savedTx = g.getTransform();
         float bgScale = 1.0f + 0.075f * p;
@@ -673,7 +673,7 @@ public final class PhoneScreenCanvas {
         renderHomeScreen(g, mx, my, unlocked, searchActive, searchQuery, iconHoverScale, gridApps, dockApps, app, animTime, false, null, 0.0f, 0.0f, null);
         g.setTransform(savedTx);
 
-        int scrimA = Mth.clamp(Math.round(p * 118.0f), 0, 255);
+        int scrimA = Num.clamp(Math.round(p * 118.0f), 0, 255);
         if (scrimA > 0) {
             g.setColor(new Color(0, 0, 0, scrimA));
             g.fillRect(0, 0, WIDTH, HEIGHT);
@@ -686,7 +686,7 @@ public final class PhoneScreenCanvas {
         float centerX = (WIDTH - curW) * 0.5f;
         float centerY = (HEIGHT - curH) * 0.5f;
 
-        float dragMag = Mth.clamp((Math.abs(dragOffsetX) + Math.abs(dragOffsetY)) / 22.0f, 0.0f, 1.0f);
+        float dragMag = Num.clamp((Math.abs(dragOffsetX) + Math.abs(dragOffsetY)) / 22.0f, 0.0f, 1.0f);
         float dragBlend = draggingAppClose ? 1.0f : smoothstep(0.18f, 0.58f, p) * dragMag;
         float curX = Mth.lerp(dragBlend, iconX, centerX) + dragOffsetX;
         float curY = Mth.lerp(dragBlend, iconY, centerY) + dragOffsetY;
@@ -695,7 +695,7 @@ public final class PhoneScreenCanvas {
         float dragCornerArc = Math.min(68.0f, (1.0f - p) * 145.0f + (draggingAppClose ? 18.0f : 0.0f));
         float cornerArc = Math.max(baseCornerArc, dragCornerArc * dragBlend);
 
-        int shadowA = Mth.clamp(Math.round((float) Math.sin(p * Math.PI) * 95.0f + (draggingAppClose ? 28.0f : 0.0f)), 0, 125);
+        int shadowA = Num.clamp(Math.round((float) Math.sin(p * Math.PI) * 95.0f + (draggingAppClose ? 28.0f : 0.0f)), 0, 125);
         if (shadowA > 2) {
             g.setColor(new Color(0, 0, 0, shadowA));
             g.fill(new RoundRectangle2D.Float(curX - 8.0f, curY - 4.0f, curW + 16.0f, curH + 18.0f, cornerArc + 12.0f, cornerArc + 12.0f));
@@ -895,8 +895,8 @@ public final class PhoneScreenCanvas {
         if (jiggleMode && draggedApp != null) {
             int liftBase = GRID_ICON_SIZE;
             int drawSize = Math.round(liftBase * 1.14f);
-            float cx = Mth.clamp(dragX, drawSize * 0.45f, WIDTH - drawSize * 0.45f);
-            float cy = Mth.clamp(dragY, 56.0f, HEIGHT - 42.0f);
+            float cx = Num.clamp(dragX, drawSize * 0.45f, WIDTH - drawSize * 0.45f);
+            float cy = Num.clamp(dragY, 56.0f, HEIGHT - 42.0f);
             animatedIconPos.put(draggedApp, new float[] {cx - liftBase * 0.5f, cy - liftBase * 0.5f});
             int dx = Math.round(cx - drawSize * 0.5f);
             int dy = Math.round(cy - drawSize * 0.5f);
@@ -1376,12 +1376,12 @@ public final class PhoneScreenCanvas {
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
-        float t = Mth.clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+        float t = Num.clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
         return t * t * (3.0f - 2.0f * t);
     }
 
     private static Color lerpColor(Color a, Color b, float t) {
-        float k = Mth.clamp(t, 0.0f, 1.0f);
+        float k = Num.clamp(t, 0.0f, 1.0f);
         int r = Math.round(a.getRed() + (b.getRed() - a.getRed()) * k);
         int gr = Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * k);
         int bl = Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * k);

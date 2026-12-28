@@ -56,6 +56,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import com.strenthphone.render.Num;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -66,7 +67,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
-public final class PhoneScreen extends Screen {
+public final class PhoneScreen extends PhoneScreenBase {
     private static final String[] DEV_LABELS = new String[] {
             "Yaw", "Pitch", "Roll", "Pos X", "Pos Y", "Pos Z", "Scale", "Arm X", "Arm Y", "Arm Z"
     };
@@ -444,11 +445,7 @@ public final class PhoneScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void drawPhone(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         setTextInputFocus(wantsTextInput());
         long now = System.nanoTime();
         float dt = Math.min(0.05f, Math.max(0.001f, (now - lastFrameNanos) / 1_000_000_000.0f));
@@ -735,7 +732,7 @@ public final class PhoneScreen extends Screen {
                     appOpenVelocity += accel * subDt;
                     appOpenProgress += appOpenVelocity * subDt;
                 }
-                appOpenProgress = Mth.clamp(appOpenProgress, 0.0f, 1.0f);
+                appOpenProgress = Num.clamp(appOpenProgress, 0.0f, 1.0f);
 
                 float decay = Math.min(1.0f, dt * 11.5f);
                 appDragOffsetX += (0.0f - appDragOffsetX) * decay;
@@ -1324,14 +1321,14 @@ public final class PhoneScreen extends Screen {
             dragVelocityY = dragVelocityY * 0.45f + (currentY - lastDragY) * 0.55f;
             lastDragY = currentY;
             float draggedUp = Math.max(0.0f, dragStartY - currentY);
-            float raw = Mth.clamp(draggedUp / 540.0f, 0.0f, 1.0f);
+            float raw = Num.clamp(draggedUp / 540.0f, 0.0f, 1.0f);
             unlockDragTarget = (float) Math.pow(raw, 1.15);
             return true;
         }
         if (switcherState.draggingFromHome && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(click.x(), click.y(), this.width, this.height);
             float draggedUp = Math.max(0.0f, switcherState.dragStartY - local.y);
-            switcherState.dragTargetProgress = Mth.clamp(draggedUp / 260.0f, 0.0f, 1.0f);
+            switcherState.dragTargetProgress = Num.clamp(draggedUp / 260.0f, 0.0f, 1.0f);
             switcherState.lastDragY = local.y;
             canvasDirty = true;
             return true;
@@ -1352,7 +1349,7 @@ public final class PhoneScreen extends Screen {
             if (switcherState.draggingCardUp) {
                 switcherState.cardOffsetY = Math.min(28.0f, dy);
             } else if (switcherState.dragMoved) {
-                switcherState.scrollOffset = Mth.clamp(switcherState.dragStartScroll + dx, -40.0f, switcherState.maxScroll() + 40.0f);
+                switcherState.scrollOffset = Num.clamp(switcherState.dragStartScroll + dx, -40.0f, switcherState.maxScroll() + 40.0f);
                 switcherState.targetScroll = switcherState.scrollOffset;
             }
             canvasDirty = true;
@@ -1384,10 +1381,10 @@ public final class PhoneScreen extends Screen {
             if (draggedUp > 8.0f) {
                 appDragMoved = true;
             }
-            float dragT = Mth.clamp(draggedUp / 420.0f, 0.0f, 1.0f);
+            float dragT = Num.clamp(draggedUp / 420.0f, 0.0f, 1.0f);
             float weighted = (float) Math.pow(dragT, 1.08);
             appDragTargetProgress = 1.0f - weighted * 0.56f;
-            appDragTargetOffsetX = Mth.clamp((currentX - appDragStartX) * 0.36f, -95.0f, 95.0f);
+            appDragTargetOffsetX = Num.clamp((currentX - appDragStartX) * 0.36f, -95.0f, 95.0f);
             appDragTargetOffsetY = -draggedUp * 0.28f;
             return true;
         }
@@ -1485,7 +1482,7 @@ public final class PhoneScreen extends Screen {
                     switcherState.draggingCardIndex = -1;
                 }
             } else {
-                float clamped = Mth.clamp(switcherState.scrollOffset, 0.0f, switcherState.maxScroll());
+                float clamped = Num.clamp(switcherState.scrollOffset, 0.0f, switcherState.maxScroll());
                 switcherState.targetScroll = Math.round(clamped / AppSwitcherState.CARD_STEP) * AppSwitcherState.CARD_STEP;
                 switcherState.draggingCardIndex = -1;
             }
@@ -1494,7 +1491,7 @@ public final class PhoneScreen extends Screen {
         }
         if (draggingUnlock && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             draggingUnlock = false;
-            unlockVelocity = Mth.clamp(-dragVelocityY / 280.0f, -1.8f, 2.8f);
+            unlockVelocity = Num.clamp(-dragVelocityY / 280.0f, -1.8f, 2.8f);
             if (unlockProgress >= 0.45f || (unlockProgress >= 0.24f && dragVelocityY < -24.0f)) {
                 unlockTarget = 1.0f;
                 unlocked = true;
@@ -1532,7 +1529,7 @@ public final class PhoneScreen extends Screen {
         }
         if (draggingAppClose && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             draggingAppClose = false;
-            float dragT = Mth.clamp((1.0f - appOpenProgress) / 0.56f, 0.0f, 1.0f);
+            float dragT = Num.clamp((1.0f - appOpenProgress) / 0.56f, 0.0f, 1.0f);
             if (dragT >= 0.32f || (dragT >= 0.12f && appDragVelocityY < -18.0f)) {
                 if (isSlitherOpen()) {
                     closeSlither();
@@ -1562,7 +1559,7 @@ public final class PhoneScreen extends Screen {
             Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(mouseX, mouseY, this.width, this.height);
             if (isInsideScreen(local.x, local.y)) {
                 int max = SettingsAppRenderer.maxWallpaperGalleryScroll(StrenthphoneClient.photos().photos().size());
-                settingsAppState.wallpaperGalleryScroll = Mth.clamp(
+                settingsAppState.wallpaperGalleryScroll = Num.clamp(
                         settingsAppState.wallpaperGalleryScroll - (float) verticalAmount * 55, 0, max);
                 canvasDirty = true;
                 return true;
@@ -1571,7 +1568,7 @@ public final class PhoneScreen extends Screen {
         if (unlocked && switcherState.open && switcherState.progress > 0.3f && activeApp == null) {
             Vector2f local = FirstPersonPhoneRenderer.raycastMouseToCanvas(mouseX, mouseY, this.width, this.height);
             if (isInsideScreen(local.x, local.y)) {
-                switcherState.targetScroll = Mth.clamp(
+                switcherState.targetScroll = Num.clamp(
                         switcherState.targetScroll - (float) verticalAmount * AppSwitcherState.CARD_STEP * 0.6f,
                         0.0f,
                         switcherState.maxScroll()
@@ -1592,7 +1589,7 @@ public final class PhoneScreen extends Screen {
                     float visibleH = PhoneAppRenderer.TAB_BAR_Y - listTop;
                     float contentH = count * PhoneAppRenderer.ROW_HEIGHT + 28.0f;
                     float maxScroll = Math.max(0.0f, contentH - visibleH);
-                    phoneAppState.scrollOffset = Mth.clamp(phoneAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                    phoneAppState.scrollOffset = Num.clamp(phoneAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     canvasDirty = true;
                     return true;
                 }
@@ -1605,7 +1602,7 @@ public final class PhoneScreen extends Screen {
                     float contentH = ContactsAppRenderer.computeListContentHeight(contactsAppState, store);
                     float maxScroll = contactsAppState.view == ContactsAppState.View.MY_CARD
                             ? ContactsAppRenderer.maxBlockedScroll(store.blockedPlayers().size()) : Math.max(0.0f, contentH - visibleH);
-                    contactsAppState.scrollOffset = Mth.clamp(contactsAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                    contactsAppState.scrollOffset = Num.clamp(contactsAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     canvasDirty = true;
                     return true;
                 }
@@ -1616,7 +1613,7 @@ public final class PhoneScreen extends Screen {
                     float visibleH = PhoneScreenCanvas.HEIGHT - FaceTimeAppRenderer.LIST_TOP - 36.0f;
                     float contentH = count * FaceTimeAppRenderer.ROW_HEIGHT + 24.0f;
                     float maxScroll = Math.max(0.0f, contentH - visibleH);
-                    faceTimeAppState.scrollOffset = Mth.clamp(faceTimeAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                    faceTimeAppState.scrollOffset = Num.clamp(faceTimeAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     canvasDirty = true;
                     return true;
                 }
@@ -1628,7 +1625,7 @@ public final class PhoneScreen extends Screen {
                     float visibleH = (libraryAppState.selectMode ? LibraryAppRenderer.VIEW_BAR_Y - 10 : PhoneScreenCanvas.HEIGHT - 36) - LibraryAppRenderer.GRID_TOP;
                     float contentH = rows * (LibraryAppRenderer.TILE_SIZE + LibraryAppRenderer.TILE_GAP) + 20.0f;
                     float maxScroll = Math.max(0.0f, contentH - visibleH);
-                    libraryAppState.scrollOffset = Mth.clamp(libraryAppState.scrollOffset - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
+                    libraryAppState.scrollOffset = Num.clamp(libraryAppState.scrollOffset - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
                     canvasDirty = true;
                     return true;
                 }
@@ -1641,13 +1638,13 @@ public final class PhoneScreen extends Screen {
                         float visibleH = PhoneScreenCanvas.HEIGHT - ShareAppRenderer.PICKER_GRID_TOP - 36.0f;
                         float contentH = rows * (ShareAppRenderer.PICKER_TILE + ShareAppRenderer.PICKER_GAP) + 20.0f;
                         float maxScroll = Math.max(0.0f, contentH - visibleH);
-                        shareAppState.pickerScrollOffset = Mth.clamp(shareAppState.pickerScrollOffset - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
+                        shareAppState.pickerScrollOffset = Num.clamp(shareAppState.pickerScrollOffset - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
                     } else {
                         int count = shareAppState.scanNearbyPlayers(Minecraft.getInstance(), StrenthphoneClient.phoneData()).size();
                         float visibleH = PhoneScreenCanvas.HEIGHT - ShareAppRenderer.LIST_TOP - 38.0f;
                         float contentH = count * ShareAppRenderer.ROW_HEIGHT + 24.0f;
                         float maxScroll = Math.max(0.0f, contentH - visibleH);
-                        shareAppState.scrollOffset = Mth.clamp(shareAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                        shareAppState.scrollOffset = Num.clamp(shareAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     }
                     canvasDirty = true;
                     return true;
@@ -1660,21 +1657,21 @@ public final class PhoneScreen extends Screen {
                         float visibleH = PhoneScreenCanvas.HEIGHT - MessagesAppRenderer.INBOX_LIST_TOP - 36.0f;
                         float contentH = count * MessagesAppRenderer.INBOX_ROW_H + 24.0f;
                         float maxScroll = Math.max(0.0f, contentH - visibleH);
-                        messagesAppState.inboxScroll = Mth.clamp(messagesAppState.inboxScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                        messagesAppState.inboxScroll = Num.clamp(messagesAppState.inboxScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     } else if (messagesAppState.view == MessagesAppState.View.COMPOSE_PICKER) {
                         int count = StrenthphoneClient.phoneData().contacts().size();
                         float visibleH = PhoneScreenCanvas.HEIGHT - MessagesAppRenderer.COMPOSE_LIST_TOP - 36.0f;
                         float contentH = count * MessagesAppRenderer.COMPOSE_ROW_H + 24.0f;
                         float maxScroll = Math.max(0.0f, contentH - visibleH);
-                        messagesAppState.pickerScroll = Mth.clamp(messagesAppState.pickerScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                        messagesAppState.pickerScroll = Num.clamp(messagesAppState.pickerScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     } else if (messagesAppState.view == MessagesAppState.View.NEW_GROUP) {
                         int count = StrenthphoneClient.phoneData().contacts().size();
                         float visibleH = PhoneScreenCanvas.HEIGHT - MessagesAppRenderer.NEW_GROUP_LIST_TOP - 36.0f;
                         float contentH = count * MessagesAppRenderer.NEW_GROUP_ROW_H + 24.0f;
                         float maxScroll = Math.max(0.0f, contentH - visibleH);
-                        messagesAppState.pickerScroll = Mth.clamp(messagesAppState.pickerScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                        messagesAppState.pickerScroll = Num.clamp(messagesAppState.pickerScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     } else if (messagesAppState.view == MessagesAppState.View.GROUP_INFO) {
-                        messagesAppState.groupInfoScroll = Mth.clamp(messagesAppState.groupInfoScroll - (float) verticalAmount * 42.0f, 0.0f, 520.0f);
+                        messagesAppState.groupInfoScroll = Num.clamp(messagesAppState.groupInfoScroll - (float) verticalAmount * 42.0f, 0.0f, 520.0f);
                     } else if (messagesAppState.view == MessagesAppState.View.CHAT) {
                         if (messagesAppState.emojiDrawerOpen && local.y >= MessagesAppRenderer.EMOJI_GRID_TOP) {
                             int count = TwemojiRegistry.get().entriesFor(
@@ -1686,11 +1683,11 @@ public final class PhoneScreen extends Screen {
                             float visibleH = MessagesAppRenderer.EMOJI_GRID_BOTTOM - MessagesAppRenderer.EMOJI_GRID_TOP;
                             float contentH = rows * MessagesAppRenderer.EMOJI_CELL + 12.0f;
                             float maxScroll = Math.max(0.0f, contentH - visibleH);
-                            messagesAppState.emojiScroll = Mth.clamp(messagesAppState.emojiScroll - (float) verticalAmount * 44.0f, 0.0f, maxScroll);
+                            messagesAppState.emojiScroll = Num.clamp(messagesAppState.emojiScroll - (float) verticalAmount * 44.0f, 0.0f, maxScroll);
                         } else {
                             float visibleH = MessagesAppRenderer.chatBottom(messagesAppState) - MessagesAppRenderer.CHAT_TOP - 28.0f;
                             float maxScroll = Math.max(0.0f, messagesAppState.measuredChatHeight - visibleH);
-                            messagesAppState.chatScroll = Mth.clamp(messagesAppState.chatScroll + (float) verticalAmount * 44.0f, 0.0f, maxScroll);
+                            messagesAppState.chatScroll = Num.clamp(messagesAppState.chatScroll + (float) verticalAmount * 44.0f, 0.0f, maxScroll);
                         }
                     } else if (messagesAppState.view == MessagesAppState.View.PHOTO_PICKER) {
                         int count = StrenthphoneClient.photos().photos().size();
@@ -1698,7 +1695,7 @@ public final class PhoneScreen extends Screen {
                         float visibleH = PhoneScreenCanvas.HEIGHT - MessagesAppRenderer.PICKER_GRID_TOP - 36.0f;
                         float contentH = rows * (MessagesAppRenderer.PICKER_TILE + MessagesAppRenderer.PICKER_GAP) + 20.0f;
                         float maxScroll = Math.max(0.0f, contentH - visibleH);
-                        messagesAppState.pickerScroll = Mth.clamp(messagesAppState.pickerScroll - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
+                        messagesAppState.pickerScroll = Num.clamp(messagesAppState.pickerScroll - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
                     }
                     canvasDirty = true;
                     return true;
@@ -1715,7 +1712,7 @@ public final class PhoneScreen extends Screen {
                     float visibleH = AppStoreRenderer.TAB_BAR_Y - lTop - 6.0f;
                     float contentH = count * AppStoreRenderer.ROW_H + 16.0f;
                     float maxScroll = Math.max(0.0f, contentH - visibleH);
-                    storeAppState.scrollOffset = Mth.clamp(storeAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                    storeAppState.scrollOffset = Num.clamp(storeAppState.scrollOffset - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     canvasDirty = true;
                     return true;
                 }
@@ -1724,11 +1721,11 @@ public final class PhoneScreen extends Screen {
                 if (isInsideScreen(local.x, local.y)) {
                     if (mineTokAppState.commentsOpen) {
                         float maxScroll = Math.max(0.0f, mineTokAppState.comments.size() * 76.0f - 360.0f);
-                        mineTokAppState.commentsScroll = Mth.clamp(mineTokAppState.commentsScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                        mineTokAppState.commentsScroll = Num.clamp(mineTokAppState.commentsScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     } else if (mineTokAppState.shareOpen) {
                         int cnt = StrenthphoneClient.phoneData().contacts().size();
                         float maxScroll = Math.max(0.0f, cnt * MineTokAppRenderer.SHARE_ROW_H - 340.0f);
-                        mineTokAppState.shareScroll = Mth.clamp(mineTokAppState.shareScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
+                        mineTokAppState.shareScroll = Num.clamp(mineTokAppState.shareScroll - (float) verticalAmount * 42.0f, 0.0f, maxScroll);
                     } else if (mineTokAppState.createOpen && mineTokAppState.selectedUploadVideo == null) {
                         int vids = 0;
                         for (PhotoLibraryStore.PhotoEntry e : StrenthphoneClient.photos().allMedia()) {
@@ -1738,12 +1735,12 @@ public final class PhoneScreen extends Screen {
                         }
                         int rows = (vids + 2) / 3;
                         float maxScroll = Math.max(0.0f, rows * 200.0f - 600.0f);
-                        mineTokAppState.createPickerScroll = Mth.clamp(mineTokAppState.createPickerScroll - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
+                        mineTokAppState.createPickerScroll = Num.clamp(mineTokAppState.createPickerScroll - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
                     } else if (mineTokAppState.bottomTab == MineTokAppState.BottomTab.PROFILE && !mineTokAppState.watchingProfileFeed) {
                         int vids = mineTokAppState.profile != null && mineTokAppState.profile.videos != null ? mineTokAppState.profile.videos.size() : 0;
                         int rows = (vids + 2) / 3;
                         float maxScroll = Math.max(0.0f, rows * 215.0f - 440.0f);
-                        mineTokAppState.profileScroll = Mth.clamp(mineTokAppState.profileScroll - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
+                        mineTokAppState.profileScroll = Num.clamp(mineTokAppState.profileScroll - (float) verticalAmount * 48.0f, 0.0f, maxScroll);
                     } else if (mineTokAppState.isShowingVideoFeed()) {
                         if (verticalAmount < 0.0) {
                             mineTokAppState.stepVideo(1);
@@ -2164,12 +2161,12 @@ public final class PhoneScreen extends Screen {
     }
 
     private void updateBrightnessFromCanvasX(float mx) {
-        float norm = Mth.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
+        float norm = Num.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
         StrenthphoneClient.config().setBrightness(0.25f + norm * 0.75f);
     }
 
     private void updateMicGainFromCanvasX(float mx, boolean persist) {
-        float norm = Mth.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
+        float norm = Num.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
         float gain = PhoneConfig.MIN_MIC_GAIN + norm * (PhoneConfig.MAX_MIC_GAIN - PhoneConfig.MIN_MIC_GAIN);
         if (Math.abs(gain - 1.0f) < 0.04f) {
             gain = 1.0f;
@@ -2182,7 +2179,7 @@ public final class PhoneScreen extends Screen {
     }
 
     private void updateCallVolumeFromCanvasX(float mx, boolean persist) {
-        float norm = Mth.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
+        float norm = Num.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
         float vol = PhoneConfig.MIN_CALL_VOLUME + norm * (PhoneConfig.MAX_CALL_VOLUME - PhoneConfig.MIN_CALL_VOLUME);
         if (Math.abs(vol - 1.0f) < 0.04f) {
             vol = 1.0f;
@@ -2195,7 +2192,7 @@ public final class PhoneScreen extends Screen {
     }
 
     private void updateNotificationScaleFromCanvasX(float mx, boolean persist, boolean replayAnimation) {
-        float norm = Mth.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
+        float norm = Num.clamp((mx - SettingsAppRenderer.SLIDER_X) / (float) SettingsAppRenderer.SLIDER_W, 0.0f, 1.0f);
         float scale = PhoneConfig.MIN_NOTIFICATION_SCALE + norm * (PhoneConfig.MAX_NOTIFICATION_SCALE - PhoneConfig.MIN_NOTIFICATION_SCALE);
         if (Math.abs(scale - 1.0f) < 0.03f) {
             scale = 1.0f;
@@ -2211,7 +2208,7 @@ public final class PhoneScreen extends Screen {
     }
 
     private void updateSelfieDistanceFromCanvasX(float mx, boolean persist) {
-        float norm = Mth.clamp((mx - CameraAppRenderer.REACH_SLIDER_X) / (float) CameraAppRenderer.REACH_SLIDER_W, 0.0f, 1.0f);
+        float norm = Num.clamp((mx - CameraAppRenderer.REACH_SLIDER_X) / (float) CameraAppRenderer.REACH_SLIDER_W, 0.0f, 1.0f);
         float value = PhoneConfig.MIN_SELFIE_DISTANCE + norm * (PhoneConfig.MAX_SELFIE_DISTANCE - PhoneConfig.MIN_SELFIE_DISTANCE);
         if (persist) {
             StrenthphoneClient.config().setSelfieDistance(value);
@@ -2929,7 +2926,7 @@ public final class PhoneScreen extends Screen {
         if (my >= ClockAppRenderer.TAB_Y && my <= ClockAppRenderer.TAB_Y + ClockAppRenderer.TAB_H
                 && mx >= ClockAppRenderer.TAB_X && mx <= ClockAppRenderer.TAB_X + ClockAppRenderer.TAB_W) {
             float slotW = (ClockAppRenderer.TAB_W - 16.0f) / 4.0f;
-            int idx = Mth.clamp((int) ((mx - (ClockAppRenderer.TAB_X + 8.0f)) / slotW), 0, 3);
+            int idx = Num.clamp((int) ((mx - (ClockAppRenderer.TAB_X + 8.0f)) / slotW), 0, 3);
             state.activeTab = ClockAppState.Tab.values()[idx];
             state.alarmsEditMode = false;
             canvasDirty = true;
@@ -3170,7 +3167,7 @@ public final class PhoneScreen extends Screen {
                 if (mx < LibraryAppRenderer.SCRUB_TRACK_X - 8) {
                     libraryAppState.toggleVideoPlaying();
                 } else {
-                    float t = Mth.clamp((mx - LibraryAppRenderer.SCRUB_TRACK_X) / (float) LibraryAppRenderer.SCRUB_TRACK_W, 0.0f, 1.0f);
+                    float t = Num.clamp((mx - LibraryAppRenderer.SCRUB_TRACK_X) / (float) LibraryAppRenderer.SCRUB_TRACK_W, 0.0f, 1.0f);
                     int targetMs = Math.round(t * current.durationMs());
                     libraryAppState.seekVideo(targetMs, current.durationMs());
                     store.getVideoPlaybackFrame(current, targetMs);
@@ -3320,7 +3317,7 @@ public final class PhoneScreen extends Screen {
         if (mx >= ShareAppRenderer.SEG_X && mx <= ShareAppRenderer.SEG_X + ShareAppRenderer.SEG_W
                 && my >= ShareAppRenderer.SEG_Y && my <= ShareAppRenderer.SEG_Y + ShareAppRenderer.SEG_H) {
             float slotW = (ShareAppRenderer.SEG_W - 6.0f) / 2.0f;
-            int idx = Mth.clamp((int) ((mx - (ShareAppRenderer.SEG_X + 3.0f)) / slotW), 0, 1);
+            int idx = Num.clamp((int) ((mx - (ShareAppRenderer.SEG_X + 3.0f)) / slotW), 0, 1);
             ShareAppState.Visibility nextVis = ShareAppState.Visibility.values()[idx];
             if (shareAppState.visibility != nextVis) {
                 shareAppState.visibility = nextVis;
@@ -3838,7 +3835,7 @@ public final class PhoneScreen extends Screen {
                     if (my >= MessagesAppRenderer.EMOJI_TAB_Y && my <= MessagesAppRenderer.EMOJI_TAB_Y + MessagesAppRenderer.EMOJI_TAB_H) {
                         TwemojiRegistry.Category[] cats = TwemojiRegistry.Category.values();
                         float tabW = (float) (w - 32) / cats.length;
-                        int idx = Mth.clamp((int) ((mx - 16.0f) / tabW), 0, cats.length - 1);
+                        int idx = Num.clamp((int) ((mx - 16.0f) / tabW), 0, cats.length - 1);
                         messagesAppState.emojiCategory = cats[idx];
                         messagesAppState.emojiSearchQuery = "";
                         messagesAppState.emojiScroll = 0.0f;
@@ -3997,7 +3994,7 @@ public final class PhoneScreen extends Screen {
         if (my >= AppStoreRenderer.TAB_BAR_Y && my <= AppStoreRenderer.TAB_BAR_Y + AppStoreRenderer.TAB_BAR_H) {
             if (mx >= AppStoreRenderer.PILL_X && mx <= AppStoreRenderer.PILL_X + AppStoreRenderer.PILL_W) {
                 float slotW = (AppStoreRenderer.PILL_W - 12.0f) / 3.0f;
-                int idx = Mth.clamp((int) ((mx - (AppStoreRenderer.PILL_X + 6.0f)) / slotW), 0, 2);
+                int idx = Num.clamp((int) ((mx - (AppStoreRenderer.PILL_X + 6.0f)) / slotW), 0, 2);
                 StoreAppState.Tab[] tabs = new StoreAppState.Tab[] {StoreAppState.Tab.TODAY, StoreAppState.Tab.GAMES, StoreAppState.Tab.APPS};
                 storeAppState.switchTab(tabs[idx]);
                 canvasDirty = true;
@@ -4203,7 +4200,7 @@ public final class PhoneScreen extends Screen {
         }
 
         if (my >= MineTokAppRenderer.TAB_BAR_Y && my < PhoneScreenCanvas.HEIGHT - 24) {
-            int slot = Mth.clamp((int) (mx / (w / 5.0f)), 0, 4);
+            int slot = Num.clamp((int) (mx / (w / 5.0f)), 0, 4);
             switch (slot) {
                 case 0 -> mineTokAppState.openFeedTab(MineTokAppState.BottomTab.HOME);
                 case 1 -> mineTokAppState.openFeedTab(MineTokAppState.BottomTab.FRIENDS);
@@ -5369,7 +5366,7 @@ public final class PhoneScreen extends Screen {
         float yawDelta = Math.abs(normalizeAngle(inspectYaw - baseYaw));
         float spinVis = yawDelta <= 16.0f
                 ? 1.0f
-                : Mth.clamp(1.0f - (yawDelta - 16.0f) / 9.0f, 0.0f, 1.0f);
+                : Num.clamp(1.0f - (yawDelta - 16.0f) / 9.0f, 0.0f, 1.0f);
         return easedOpen * spinVis;
     }
 
@@ -5405,7 +5402,7 @@ public final class PhoneScreen extends Screen {
     }
 
     private void setDevValue(int idx, float value) {
-        float clamped = Mth.clamp(value, DEV_MIN[idx], DEV_MAX[idx]);
+        float clamped = Num.clamp(value, DEV_MIN[idx], DEV_MAX[idx]);
         PhoneDevState.customActive = true;
         switch (idx) {
             case 0 -> PhoneDevState.yaw = clamped;
@@ -5454,7 +5451,7 @@ public final class PhoneScreen extends Screen {
 
             context.fill(barX, barY, barX + barW, barY + 4, 0xFF232B3B);
             float t = (val - DEV_MIN[i]) / (DEV_MAX[i] - DEV_MIN[i]);
-            int fillW = Math.round(barW * Mth.clamp(t, 0.0f, 1.0f));
+            int fillW = Math.round(barW * Num.clamp(t, 0.0f, 1.0f));
             context.fill(barX, barY, barX + fillW, barY + 4, 0xFF42A5F5);
             context.fill(barX + fillW - 2, barY - 2, barX + fillW + 2, barY + 6, 0xFFFFFFFF);
         }
@@ -5541,7 +5538,7 @@ public final class PhoneScreen extends Screen {
         int px = devPanelX(phoneRight);
         int barX = px + 22;
         int barW = 184 - 44;
-        float t = Mth.clamp((float) ((mouseX - barX) / barW), 0.0f, 1.0f);
+        float t = Num.clamp((float) ((mouseX - barX) / barW), 0.0f, 1.0f);
         setDevValue(idx, DEV_MIN[idx] + t * (DEV_MAX[idx] - DEV_MIN[idx]));
     }
 
@@ -5569,7 +5566,7 @@ public final class PhoneScreen extends Screen {
     }
 
     private static float easeOutCubic(float t) {
-        float inv = 1.0f - Mth.clamp(t, 0.0f, 1.0f);
+        float inv = 1.0f - Num.clamp(t, 0.0f, 1.0f);
         return 1.0f - inv * inv * inv;
     }
 

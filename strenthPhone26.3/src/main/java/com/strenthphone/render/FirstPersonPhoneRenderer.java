@@ -194,9 +194,9 @@ public final class FirstPersonPhoneRenderer {
     }
 
     private static int scaleRgb(int rgb, float factor, int lift) {
-        int r = Mth.clamp(Math.round(((rgb >> 16) & 0xFF) * factor) + lift, 0, 255);
-        int g = Mth.clamp(Math.round(((rgb >> 8) & 0xFF) * factor) + lift, 0, 255);
-        int b = Mth.clamp(Math.round((rgb & 0xFF) * factor) + lift, 0, 255);
+        int r = Num.clamp(Math.round(((rgb >> 16) & 0xFF) * factor) + lift, 0, 255);
+        int g = Num.clamp(Math.round(((rgb >> 8) & 0xFF) * factor) + lift, 0, 255);
+        int b = Num.clamp(Math.round((rgb & 0xFF) * factor) + lift, 0, 255);
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
@@ -213,7 +213,7 @@ public final class FirstPersonPhoneRenderer {
         }
         Identifier skinTex = player.getSkin().body().id();
         boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
-        float rawGrip = Mth.clamp((landscape - 0.08f) / 0.92f, 0.0f, 1.0f);
+        float rawGrip = Num.clamp((landscape - 0.08f) / 0.92f, 0.0f, 1.0f);
         float grip = rawGrip * rawGrip * (3.0f - 2.0f * rawGrip);
         if (grip <= 0.005f) {
             return;

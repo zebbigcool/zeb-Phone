@@ -40,11 +40,11 @@ public final class AppSwitcherRenderer {
             return null;
         }
         PhoneApp app = apps.get(index);
-        float p = Mth.clamp(state.progress, 0.0f, 1.0f);
+        float p = Num.clamp(state.progress, 0.0f, 1.0f);
         float centerSlot = state.scrollOffset / AppSwitcherState.CARD_STEP;
         float rel = index - centerSlot;
         float dist = Math.abs(rel);
-        float scale = Mth.clamp(1.0f - dist * 0.075f, 0.78f, 1.0f);
+        float scale = Num.clamp(1.0f - dist * 0.075f, 0.78f, 1.0f);
         float w = CARD_W * scale;
         float h = CARD_H * scale;
         float centerX = (PhoneScreenCanvas.WIDTH - w) * 0.5f;
@@ -53,7 +53,7 @@ public final class AppSwitcherRenderer {
         float liftY = (index == state.draggingCardIndex) ? state.cardOffsetY : 0.0f;
         float y = baseY + liftY;
         float dragFade = (index == state.draggingCardIndex && liftY < 0.0f)
-                ? Mth.clamp(1.0f + liftY / 340.0f, 0.0f, 1.0f)
+                ? Num.clamp(1.0f + liftY / 340.0f, 0.0f, 1.0f)
                 : 1.0f;
         float alpha = p * dragFade;
         return new CardBounds(index, app, x, y, w, h, alpha);
@@ -101,12 +101,12 @@ public final class AppSwitcherRenderer {
     ) {
         int w = PhoneScreenCanvas.WIDTH;
         int h = PhoneScreenCanvas.HEIGHT;
-        float p = Mth.clamp(state.progress, 0.0f, 1.0f);
+        float p = Num.clamp(state.progress, 0.0f, 1.0f);
         if (p <= 0.01f) {
             return;
         }
 
-        int scrimA = Mth.clamp(Math.round(p * 158.0f), 0, 210);
+        int scrimA = Num.clamp(Math.round(p * 158.0f), 0, 210);
         g.setColor(new Color(8, 12, 22, scrimA));
         g.fillRect(0, 0, w, h);
 
@@ -139,7 +139,7 @@ public final class AppSwitcherRenderer {
         boolean homeBarHover = draggingHomeBar || (mx >= 110 && mx <= w - 110 && my >= h - 52 && my <= h);
         float barW = homeBarHover ? 204.0f : 178.0f;
         float barH = draggingHomeBar ? 10.0f : 9.0f;
-        int barA = Mth.clamp(Math.round((homeBarHover ? 255 : 210) * p), 0, 255);
+        int barA = Num.clamp(Math.round((homeBarHover ? 255 : 210) * p), 0, 255);
         g.setColor(new Color(255, 255, 255, barA));
         g.fill(new RoundRectangle2D.Float((w - barW) * 0.5f, h - 28, barW, barH, barH, barH));
     }

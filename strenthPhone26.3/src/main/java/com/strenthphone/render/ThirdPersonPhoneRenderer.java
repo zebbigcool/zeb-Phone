@@ -56,7 +56,7 @@ public final class ThirdPersonPhoneRenderer {
             if (screen == null) {
                 return null;
             }
-            float open = Mth.clamp(screen.getEasedOpenProgress(), 0.0f, 1.0f);
+            float open = Num.clamp(screen.getEasedOpenProgress(), 0.0f, 1.0f);
             if (open <= 0.02f) {
                 return null;
             }

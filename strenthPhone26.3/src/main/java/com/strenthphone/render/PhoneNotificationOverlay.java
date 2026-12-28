@@ -7,7 +7,6 @@ import com.strenthphone.ui.PhoneNotificationManager;
 import javax.imageio.ImageIO;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import java.awt.AlphaComposite;
@@ -122,7 +121,7 @@ public final class PhoneNotificationOverlay {
             return;
         }
         this.gpuTexture = new LinearDynamicTexture("strenthphone_notifications", CANVAS_W, CANVAS_H);
-        client.getTextureManager().register(TEXTURE_ID, this.gpuTexture);
+        this.gpuTexture.register(TEXTURE_ID);
         this.registered = true;
     }
 
@@ -158,18 +157,7 @@ public final class PhoneNotificationOverlay {
         paintCanvas(mc, mgr, cx, cy);
         uploadCanvas();
 
-        context.blit(
-                RenderPipelines.GUI_TEXTURED,
-                TEXTURE_ID,
-                drawX,
-                drawY,
-                0.0f,
-                0.0f,
-                drawW,
-                drawH,
-                drawW,
-                drawH
-        );
+        LinearDynamicTexture.drawHud(context, TEXTURE_ID, drawX, drawY, drawW, drawH);
     }
 
     public boolean handleClick(double mouseX, double mouseY) {
@@ -242,7 +230,7 @@ public final class PhoneNotificationOverlay {
 
         int curY = 8;
         if (call != null) {
-            float enter = easeOutCubic(Mth.clamp((now - call.startedAtMs()) / 220.0f, 0.0f, 1.0f));
+            float enter = easeOutCubic(Num.clamp((now - call.startedAtMs()) / 220.0f, 0.0f, 1.0f));
             int pillY = Math.round(Mth.lerpInt(enter, -CALL_PILL_H, curY));
             drawCallBanner(mc, g, call, CALL_PILL_X, pillY, mx, my);
 
@@ -259,7 +247,7 @@ public final class PhoneNotificationOverlay {
         }
 
         if (invite != null) {
-            float enter = easeOutCubic(Mth.clamp((now - invite.startedAtMs()) / 220.0f, 0.0f, 1.0f));
+            float enter = easeOutCubic(Num.clamp((now - invite.startedAtMs()) / 220.0f, 0.0f, 1.0f));
             int pillY = Math.round(Mth.lerpInt(enter, -CALL_PILL_H, curY));
             drawGameInviteBanner(g, invite, CALL_PILL_X, pillY, mx, my);
 
@@ -276,8 +264,8 @@ public final class PhoneNotificationOverlay {
         }
 
         if (msg != null) {
-            float enter = Mth.clamp((now - msg.shownAtMs()) / 210.0f, 0.0f, 1.0f);
-            float exit = Mth.clamp((msg.expiresAtMs() - now) / 220.0f, 0.0f, 1.0f);
+            float enter = Num.clamp((now - msg.shownAtMs()) / 210.0f, 0.0f, 1.0f);
+            float exit = Num.clamp((msg.expiresAtMs() - now) / 220.0f, 0.0f, 1.0f);
             float vis = easeOutCubic(Math.min(enter, exit));
             int pillH = drawMessageBanner(g, msg, MSG_PILL_X, curY, vis);
             msgHudX0 = drawX + MSG_PILL_X * hudPerCanvas;
@@ -423,7 +411,7 @@ public final class PhoneNotificationOverlay {
 
         int slideOffset = Math.round((1.0f - visibility) * -28.0f);
         int pillY = targetY + slideOffset;
-        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Mth.clamp(visibility, 0.0f, 1.0f)));
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Num.clamp(visibility, 0.0f, 1.0f)));
 
         drawPillBackdrop(g, pillX, pillY, MSG_PILL_W, pillH, 68);
 
@@ -529,7 +517,7 @@ public final class PhoneNotificationOverlay {
     }
 
     private static float easeOutCubic(float t) {
-        float inv = 1.0f - Mth.clamp(t, 0.0f, 1.0f);
+        float inv = 1.0f - Num.clamp(t, 0.0f, 1.0f);
         return 1.0f - inv * inv * inv;
     }
 

@@ -23,13 +23,11 @@ jobs:
       - run: bash gradlew build --no-daemon ${{ matrix.args }} || (sleep 120 && bash gradlew build --no-daemon ${{ matrix.args }})
         working-directory: ${{ matrix.module }}
       - name: Probe
-        if: failure()
+        if: always() && matrix.module == 'strenthPhone26.4'
         run: |
           jar=$(find ~/.gradle ${{ matrix.module }}/.gradle -name 'minecraft*.jar' -path '*26.4*' ! -name '*sources*' | head -1)
           echo "JAR $jar"
-          javap -p -cp "$jar" net.minecraft.client.renderer.texture.TextureResources 'net.minecraft.client.renderer.texture.ExternalTextureProvider$Dumper' 'net.minecraft.client.renderer.texture.ExternalTextureProvider$ExternalTexture' | grep -v lambda
-          javap -c -p -cp "$jar" net.minecraft.client.resources.MapTextureManager 'net.minecraft.client.resources.MapTextureManager$MapInstance' | grep -E 'class|invoke|new |getstatic|^  [a-z].*[(]' | head -80
-          javap -cp "$jar" com.mojang.blaze3d.systems.SamplerCache com.mojang.renderpearl.api.commands.CommandEncoder com.mojang.renderpearl.api.device.GpuDevice | grep -iE 'class|interface|Sampler|writeTo|createTexture|createTextureView'
+          javap -c -p -cp "$jar" net.minecraft.client.renderer.texture.TextureResources | sed -n '/TextureResources from2dImage(java.util.function.Supplier<java.lang.String>, com.mojang.blaze3d.platform.NativeImage, com/,/areturn/p'
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}${{ matrix.mc }}

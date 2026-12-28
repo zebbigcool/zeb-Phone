@@ -1,7 +1,6 @@
 package com.strenthphone;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.strenthphone.audio.VideoAudioPlayer;
 import com.strenthphone.audio.VoiceAudioEngine;
 import com.strenthphone.config.PhoneConfig;
@@ -31,9 +30,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import com.strenthphone.render.LinearDynamicTexture;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -297,10 +296,10 @@ public final class StrenthphoneClient implements ClientModInitializer {
         if (whiteTextureRegistered || client.getTextureManager() == null) {
             return;
         }
-        NativeImage image = new NativeImage(1, 1, false);
-        image.setPixel(0, 0, 0xFFFFFFFF);
-        DynamicTexture texture = new DynamicTexture(() -> "strenthphone_white", image);
-        client.getTextureManager().register(WHITE_TEXTURE, texture);
+        LinearDynamicTexture texture = new LinearDynamicTexture("strenthphone_white", 1, 1);
+        texture.getPixels().setPixel(0, 0, 0xFFFFFFFF);
+        texture.upload();
+        texture.register(WHITE_TEXTURE);
         whiteTextureRegistered = true;
     }
 

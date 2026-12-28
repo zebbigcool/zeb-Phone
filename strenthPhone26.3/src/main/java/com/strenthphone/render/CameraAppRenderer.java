@@ -187,7 +187,7 @@ public final class CameraAppRenderer {
         }
 
         if (state.shutterFlashAlpha > 0.01f) {
-            int flashA = Mth.clamp(Math.round(state.shutterFlashAlpha * 235.0f), 0, 235);
+            int flashA = Num.clamp(Math.round(state.shutterFlashAlpha * 235.0f), 0, 235);
             g.setColor(new Color(255, 255, 255, flashA));
             g.fillRect(0, VIEW_Y, w, VIEW_H);
         }
