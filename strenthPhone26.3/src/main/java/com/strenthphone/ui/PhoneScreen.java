@@ -1088,6 +1088,15 @@ public final class PhoneScreen extends Screen {
             }
         }
         h = 31 * h + com.strenthphone.render.CallPip.stateHash(pipOpenApp());
+        h = 31 * h + com.strenthphone.render.ShareSheet.stateHash();
+        if (activeApp != PhoneApp.LIBRARY) {
+            com.strenthphone.render.ShareSheet.close();
+        }
+        if (activeApp == PhoneApp.MESSAGES && messagesAppState.viewingPhotoFile != null) {
+            h = 31 * h + (int) (System.currentTimeMillis() / 60L);
+        } else {
+            com.strenthphone.render.MessagesAppRenderer.stopViewerAudio();
+        }
         return h;
     }
 
@@ -3087,6 +3096,17 @@ public final class PhoneScreen extends Screen {
     }
 
     private boolean handleLibraryAppClick(float mx, float my) {
+        if (com.strenthphone.render.ShareSheet.isOpen()) {
+            com.strenthphone.render.ShareSheet.click(mx, my);
+            canvasDirty = true;
+            return true;
+        }
+        if (libraryAppState.selectMode && !libraryAppState.selectedFiles.isEmpty()
+                && distSq(mx, my, PhoneScreenCanvas.WIDTH - 124, LibraryAppRenderer.VIEW_BAR_Y + LibraryAppRenderer.VIEW_BAR_H * 0.5f) <= 26 * 26) {
+            com.strenthphone.render.ShareSheet.open(libraryAppState.selectedFiles);
+            canvasDirty = true;
+            return true;
+        }
         int w = PhoneScreenCanvas.WIDTH;
         PhotoLibraryStore store = StrenthphoneClient.photos();
         List<PhotoLibraryStore.PhotoEntry> list = store.filteredPhotos(libraryAppState.favoritesOnly);
@@ -3139,7 +3159,7 @@ public final class PhoneScreen extends Screen {
 
             int barCy = LibraryAppRenderer.VIEW_BAR_Y + LibraryAppRenderer.VIEW_BAR_H / 2;
             if (distSq(mx, my, LibraryAppRenderer.SHARE_CX, barCy) <= 30 * 30) {
-                libraryAppState.showToast(current.video() ? "Video saved in strenthphone/photos" : "Saved locally Â· Ready to share");
+                com.strenthphone.render.ShareSheet.open(java.util.List.of(current.fileName()));
                 canvasDirty = true;
                 return true;
             }
@@ -3249,7 +3269,7 @@ public final class PhoneScreen extends Screen {
             if (my >= ShareAppRenderer.PICKER_GRID_TOP && my < h - 36) {
                 int col = (int) (mx / (ShareAppRenderer.PICKER_TILE + ShareAppRenderer.PICKER_GAP));
                 int row = (int) ((my - ShareAppRenderer.PICKER_GRID_TOP + shareAppState.pickerScrollOffset) / (ShareAppRenderer.PICKER_TILE + ShareAppRenderer.PICKER_GAP));
-                List<PhotoLibraryStore.PhotoEntry> photos = StrenthphoneClient.photos().photos();
+                List<PhotoLibraryStore.PhotoEntry> photos = StrenthphoneClient.photos().allMedia();
                 if (col >= 0 && col < 3 && row >= 0) {
                     int idx = row * 3 + col;
                     if (idx >= 0 && idx < photos.size()) {
@@ -3458,7 +3478,7 @@ public final class PhoneScreen extends Screen {
             if (my >= MessagesAppRenderer.PICKER_GRID_TOP && my < h - 36) {
                 int col = (int) (mx / (MessagesAppRenderer.PICKER_TILE + MessagesAppRenderer.PICKER_GAP));
                 int row = (int) ((my - MessagesAppRenderer.PICKER_GRID_TOP + messagesAppState.pickerScroll) / (MessagesAppRenderer.PICKER_TILE + MessagesAppRenderer.PICKER_GAP));
-                List<PhotoLibraryStore.PhotoEntry> photos = StrenthphoneClient.photos().photos();
+                List<PhotoLibraryStore.PhotoEntry> photos = StrenthphoneClient.photos().allMedia();
                 if (col >= 0 && col < 3 && row >= 0) {
                     int idx = row * 3 + col;
                     if (idx >= 0 && idx < photos.size() && messagesAppState.activePeer != null) {
@@ -4644,6 +4664,17 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
+        if (com.strenthphone.render.ShareSheet.isOpen() && activeApp == PhoneApp.LIBRARY) {
+            if (input.key() == InputConstants.KEY_BACKSPACE) {
+                com.strenthphone.render.ShareSheet.backspace();
+            } else if (input.key() == InputConstants.KEY_RETURN || input.key() == InputConstants.KEY_NUMPADENTER) {
+                com.strenthphone.render.ShareSheet.enter();
+            } else if (input.key() == InputConstants.KEY_ESCAPE) {
+                com.strenthphone.render.ShareSheet.close();
+            }
+            canvasDirty = true;
+            return true;
+        }
         if (isSlitherOpen() && input.key() == InputConstants.KEY_ESCAPE) {
             closeActiveApp();
             return true;
@@ -5133,6 +5164,13 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent input) {
+        if (com.strenthphone.render.ShareSheet.isOpen() && activeApp == PhoneApp.LIBRARY) {
+            if (input.isAllowedChatCharacter()) {
+                com.strenthphone.render.ShareSheet.type(input.codepointAsString());
+                canvasDirty = true;
+            }
+            return true;
+        }
         if (unlocked && activeApp == PhoneApp.CONTACTS && contactsAppState.view == ContactsAppState.View.ADD_REQUEST
                 && input.isAllowedChatCharacter() && contactsAppState.addUsernameInput.length() < 16) {
             String s = input.codepointAsString();

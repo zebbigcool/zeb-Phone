@@ -884,8 +884,11 @@ public final class RelayClient {
                 return;
             }
             try {
-                byte[] compactBytes = encodeShareImage(photoPath);
-                if (compactBytes == null || compactBytes.length > 760_000) {
+                boolean video = photoPath.getFileName().toString().endsWith(".spv");
+                byte[] compactBytes = video
+                        ? com.strenthphone.phone.MineTokVideo.encodeFromSpv(photoPath).bytes()
+                        : encodeShareImage(photoPath);
+                if (compactBytes == null || compactBytes.length > (video ? 3_450_000 : 760_000)) {
                     setSendStatus(msgId, "Photo too large");
                     if (onResult != null) {
                         notifyUi(onResult, "Photo too large to send");
@@ -1745,8 +1748,11 @@ public final class RelayClient {
                 return;
             }
             try {
-                byte[] compactBytes = encodeShareImage(photoPath);
-                if (compactBytes == null || compactBytes.length > 760_000) {
+                boolean video = photoPath.getFileName().toString().endsWith(".spv");
+                byte[] compactBytes = video
+                        ? com.strenthphone.phone.MineTokVideo.encodeFromSpv(photoPath).bytes()
+                        : encodeShareImage(photoPath);
+                if (compactBytes == null || compactBytes.length > (video ? 3_450_000 : 760_000)) {
                     setSendStatus(msgId, "Photo too large");
                     if (onResult != null) {
                         notifyUi(onResult, "Photo too large to send");

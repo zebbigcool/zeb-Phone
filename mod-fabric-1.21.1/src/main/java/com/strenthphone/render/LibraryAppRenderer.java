@@ -252,6 +252,17 @@ public final class LibraryAppRenderer {
             String selLabel = count == 0 ? "Select Items" : (count + " Selected");
             drawLeftText(g, selLabel, fontBold20, 52, VIEW_BAR_Y + 42.0f, TEXT_PRIMARY);
 
+            if (count > 0) {
+                g.setColor(new Color(0xE8, 0xF2, 0xFF));
+                g.fill(new Ellipse2D.Float(w - 148, VIEW_BAR_Y + 11, 48, 48));
+                g.setColor(IOS_BLUE);
+                g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.drawRect(w - 134, VIEW_BAR_Y + 31, 20, 17);
+                g.drawLine(w - 124, VIEW_BAR_Y + 19, w - 124, VIEW_BAR_Y + 38);
+                g.drawLine(w - 130, VIEW_BAR_Y + 25, w - 124, VIEW_BAR_Y + 19);
+                g.drawLine(w - 118, VIEW_BAR_Y + 25, w - 124, VIEW_BAR_Y + 19);
+            }
+
             boolean canDel = count > 0;
             boolean delHover = canDel && distSq(mx, my, w - 66, VIEW_BAR_Y + VIEW_BAR_H * 0.5f) <= 28 * 28;
             g.setColor(canDel ? (delHover ? new Color(0xFF, 0xDF, 0xDE) : new Color(0xFF, 0xEE, 0xEE)) : new Color(0xF0, 0xF0, 0xF5));

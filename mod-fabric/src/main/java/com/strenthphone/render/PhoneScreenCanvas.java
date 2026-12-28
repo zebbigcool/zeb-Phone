@@ -481,6 +481,9 @@ public final class PhoneScreenCanvas {
         }
 
         if (unlocked && unlockProgress > 0.98f && activeApp != PhoneApp.MINE_SLITHER) {
+            if (activeApp == PhoneApp.LIBRARY && appOpenProgress > 0.95f) {
+                ShareSheet.draw(g);
+            }
             CallPip.draw(g, activeApp != null && appOpenProgress >= 0.5f ? activeApp : null);
         }
 

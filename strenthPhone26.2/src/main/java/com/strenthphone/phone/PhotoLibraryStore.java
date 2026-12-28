@@ -503,6 +503,10 @@ public final class PhotoLibraryStore {
         }
         ioExecutor.submit(() -> {
             try {
+                if (imageBytes.length > 16 && imageBytes[0] == \'M\' && imageBytes[1] == \'T\' && imageBytes[2] == \'K\' && imageBytes[3] == \'1\') {
+                    saveReceivedVideo(imageBytes, onSaved);
+                    return;
+                }
                 BufferedImage img = ImageIO.read(new ByteArrayInputStream(imageBytes));
                 if (img == null) {
                     return;
@@ -532,6 +536,46 @@ public final class PhotoLibraryStore {
             } catch (IOException ignored) {
             }
         });
+    }
+
+    /** Videos travel as MTK1; store them like ones filmed here (SPV1 plus an .opus beside it). */
+    private void saveReceivedVideo(byte[] bytes, Consumer<String> onSaved) throws IOException {
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes, 4, bytes.length - 4));
+        int durationMs = in.readInt();
+        int count = in.readInt();
+        int audioLength = in.readInt();
+        if (count <= 0 || count > 600 || audioLength < 0 || audioLength > 400_000) {
+            return;
+        }
+        byte[] audio = new byte[audioLength];
+        in.readFully(audio);
+        Files.createDirectories(PHOTOS_DIR);
+        String name = "video_recv_" + LocalDateTime.now().format(FILE_FMT) + ".spv";
+        Path dst = PHOTOS_DIR.resolve(name);
+        if (audioLength > 0) {
+            Files.write(VideoAudioPlayer.audioPathFor(dst), audio);
+        }
+        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(dst)))) {
+            out.write(VIDEO_MAGIC);
+            out.writeInt(durationMs);
+            for (int i = 0; i < count; i++) {
+                int ts = in.readInt();
+                int length = in.readInt();
+                if (length <= 0 || length > 2_000_000) {
+                    break;
+                }
+                byte[] frame = new byte[length];
+                in.readFully(frame);
+                out.writeInt(ts);
+                out.writeInt(length);
+                out.write(frame);
+            }
+        }
+        media.add(0, new PhotoEntry(dst, name, System.currentTimeMillis(), true, durationMs));
+        version.incrementAndGet();
+        if (onSaved != null) {
+            onSaved.accept(name);
+        }
     }
 
     public void deletePhoto(PhotoEntry entry) {

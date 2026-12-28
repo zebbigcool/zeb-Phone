@@ -512,6 +512,14 @@ public final class MessagesAppRenderer {
                             drawCenteredText(g, "Photo", fontBold16, bx + mb.w * 0.5f, y + mb.h * 0.5f + 6.0f, entry.fromSelf ? Color.WHITE : TEXT_PRIMARY);
                         }
                         g.setClip(bClip);
+                        if (photoEntry != null && photoEntry.video()) {
+                            int pcx = Math.round(bx + mb.w * 0.5f);
+                            int pcy = Math.round(y + mb.h * 0.5f);
+                            g.setColor(new Color(0, 0, 0, 130));
+                            g.fillOval(pcx - 24, pcy - 24, 48, 48);
+                            g.setColor(Color.WHITE);
+                            g.fillPolygon(new int[]{pcx - 7, pcx - 7, pcx + 13}, new int[]{pcy - 11, pcy + 11, pcy}, 3);
+                        }
                         g.setColor(new Color(0, 0, 0, 26));
                         g.setStroke(new BasicStroke(1.2f));
                         g.draw(new RoundRectangle2D.Float(bx, y, mb.w, mb.h, 22, 22));
@@ -865,7 +873,7 @@ public final class MessagesAppRenderer {
         drawCenteredText(g, "Tap an in-game photo from Library", fontReg16, w * 0.5f, 128.0f, TEXT_SECONDARY);
 
         PhotoLibraryStore store = StrenthphoneClient.photos();
-        List<PhotoLibraryStore.PhotoEntry> photos = store.photos();
+        List<PhotoLibraryStore.PhotoEntry> photos = store.allMedia();
 
         if (photos.isEmpty()) {
             if (iconPhotoStackGrey != null) {
@@ -930,10 +938,21 @@ public final class MessagesAppRenderer {
         PhotoLibraryStore store = StrenthphoneClient.photos();
         PhotoLibraryStore.PhotoEntry entry = store.findByName(state.viewingPhotoFile);
         BufferedImage full = entry != null ? store.getFullPreview(entry) : null;
+        if (entry != null && entry.video()) {
+            // Loops with sound while the viewer is open.
+            if (!entry.fileName().equals(viewerVideo)) {
+                viewerVideo = entry.fileName();
+                viewerStarted = System.currentTimeMillis();
+            }
+            int position = (int) ((System.currentTimeMillis() - viewerStarted) % Math.max(400, entry.durationMs()));
+            full = store.getVideoPlaybackFrame(entry, position);
+            StrenthphoneClient.videoAudio().sync(entry.path(), true, position);
+        }
         if (full != null) {
-            int ix = (w - full.getWidth()) / 2;
-            int iy = 132 + Math.max(0, (590 - full.getHeight()) / 2);
-            g.drawImage(full, ix, iy, null);
+            float fit = Math.min((w - 20) / (float) full.getWidth(), 590 / (float) full.getHeight());
+            int fw = Math.round(full.getWidth() * fit);
+            int fh = Math.round(full.getHeight() * fit);
+            g.drawImage(full, (w - fw) / 2, 132 + (590 - fh) / 2, fw, fh, null);
         } else {
             drawCenteredText(g, "Photo unavailable locally", fontReg16, w * 0.5f, h * 0.5f, TEXT_SECONDARY);
         }
@@ -943,6 +962,17 @@ public final class MessagesAppRenderer {
         float barH = draggingHomeBar ? 10.0f : 9.0f;
         g.setColor(new Color(255, 255, 255, homeHover ? 255 : 196));
         g.fill(new RoundRectangle2D.Float((w - barW) * 0.5f, h - 26, barW, barH, barH, barH));
+    }
+
+    private static String viewerVideo;
+    private static long viewerStarted;
+
+    /** Called whenever the chat viewer is not on screen. */
+    public static void stopViewerAudio() {
+        if (viewerVideo != null) {
+            viewerVideo = null;
+            StrenthphoneClient.videoAudio().stop();
+        }
     }
 
     private record MeasuredBubble(

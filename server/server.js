@@ -577,7 +577,7 @@ route('POST', '/v1/messages/send', (c) => sendMessage(c.me, c.body));
 route('GET', '/v1/messages', (c) => listMessages(c.me, c.q));
 route('POST', '/v1/messages/ack', (c) => ackMessages(c.me, c.body));
 
-route('PUT', '/v1/photos/upload', (c) => uploadPhoto(c.me, c.q, c.body), 800_000, true);
+route('PUT', '/v1/photos/upload', (c) => uploadPhoto(c.me, c.q, c.body), 3_600_000, true);
 route('GET', '/v1/photos/blob', (c) => downloadPhoto(c.me, c.q));
 // Kept until it expires: the sender's other devices and group members may still need it.
 route('POST', '/v1/photos/ack', () => ({ ok: true }));
