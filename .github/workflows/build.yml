@@ -22,6 +22,14 @@ jobs:
           java-version: ${{ matrix.java }}
       - run: bash gradlew build --no-daemon ${{ matrix.args }} || (sleep 120 && bash gradlew build --no-daemon ${{ matrix.args }})
         working-directory: ${{ matrix.module }}
+      - name: Probe
+        if: failure()
+        run: |
+          jar=$(find ~/.gradle ${{ matrix.module }}/.gradle -name 'minecraft*.jar' -path '*26.4*' ! -name '*sources*' | head -1)
+          echo "JAR $jar"
+          unzip -l "$jar" | awk '{print $4}' | grep -E '/(DynamicTexture|RenderPipelines|Mth|Screen)[.]class'
+          javap -cp "$jar" net.minecraft.util.Mth | grep -i clamp
+          javap -cp "$jar" net.minecraft.client.gui.screens.Screen | grep -E 'public.*(render|extract|mouse|key|tick|added|removed|onClose)'
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}${{ matrix.mc }}
