@@ -27,11 +27,9 @@ jobs:
         run: |
           jar=$(find ~/.gradle ${{ matrix.module }}/.gradle -name 'minecraft*.jar' -path '*26.4*' ! -name '*sources*' | head -1)
           echo "JAR $jar"
-          javap -p -cp "$jar" net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.TextureHandle net.minecraft.client.renderer.texture.TextureProvider net.minecraft.client.renderer.texture.TextureProvider2d net.minecraft.client.renderer.texture.ExternalTextureProvider net.minecraft.client.renderer.texture.TextureContents net.minecraft.client.renderer.texture.VanillaTextureProvider2d net.minecraft.client.renderer.texture.TextureProviderMipped2d net.minecraft.client.renderer.texture.SkinTextureDownloader
-          unzip -l "$jar" | awk '{print $4}' | grep -iE '(GuiPipeline|TextureSetup|Sampler)[a-z]*[.]class' || true
-          javap -cp "$jar" net.minecraft.client.gui.GuiPipeline net.minecraft.client.gui.GuiPipelines | grep -E 'class|record|GUI|TEXTURED' || true
-          mkdir /tmp/x && cd /tmp/x && unzip -q "$jar" 'net/minecraft/client/*' && for c in $(grep -rl DynamicTexture . | head -3) $(grep -rl "GUI_TEXTURED" . | head -4); do echo "USES $c"; done
-          javap -c -cp "$jar" net.minecraft.client.gui.components.PlayerFaceExtractor | grep -E 'invoke|getstatic' | head -10 || true
+          javap -p -cp "$jar" net.minecraft.client.renderer.texture.TextureResources 'net.minecraft.client.renderer.texture.ExternalTextureProvider$Dumper' 'net.minecraft.client.renderer.texture.ExternalTextureProvider$ExternalTexture' | grep -v lambda
+          javap -c -p -cp "$jar" net.minecraft.client.resources.MapTextureManager 'net.minecraft.client.resources.MapTextureManager$MapInstance' | grep -E 'class|invoke|new |getstatic|^  [a-z].*[(]' | head -80
+          javap -cp "$jar" com.mojang.blaze3d.systems.SamplerCache com.mojang.renderpearl.api.commands.CommandEncoder com.mojang.renderpearl.api.device.GpuDevice | grep -iE 'class|interface|Sampler|writeTo|createTexture|createTextureView'
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}${{ matrix.mc }}
