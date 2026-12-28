@@ -1,6 +1,7 @@
 package com.strenthphone.render;
 
 import com.cinemamod.mcef.MCEF;
+import com.strenthphone.StrenthphoneClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import org.lwjgl.glfw.GLFW;
@@ -32,7 +33,7 @@ final class BrowserApp implements ExtraApp {
     private static final Color FADED = new Color(0xB8, 0xB8, 0xBE);
 
     private static final String[][] FAVOURITES = {
-            {"Google", "https://www.google.com/"}, {"YouTube", "https://m.youtube.com/"},
+            {"Google", "https://www.google.com/"}, {"YouTube", "https://www.youtube.com/"},
             {"TikTok", "https://www.tiktok.com/"}, {"X", "https://x.com/"},
             {"Wikipedia", "https://en.m.wikipedia.org/"}, {"Reddit", "https://www.reddit.com/"},
     };
@@ -66,6 +67,7 @@ final class BrowserApp implements ExtraApp {
     private float barAmount;
     private long lastShown;
     private long lastPause;
+    private long lastWatch;
 
     BrowserApp(String home, boolean chrome) {
         this.home = home;
@@ -123,15 +125,25 @@ final class BrowserApp implements ExtraApp {
         }
     }
 
+    /** True when typed keys belong to a text box on the page. */
+    private boolean inTextBox() {
+        BrowserTab page = tab().browser;
+        return page != null && !overview && (pageKeyboard || page.textFocused);
+    }
+
     @Override
     public boolean typing() {
-        return editing || pageKeyboard;
+        return editing || inTextBox();
     }
 
     @Override
     public int stateHash() {
         lastShown = System.currentTimeMillis();
         BrowserTab page = page();
+        if (page != null && lastShown - lastWatch > 500) {
+            lastWatch = lastShown;
+            page.executeJavaScript(BrowserTab.WATCH_FOCUS, tab().url, 0);
+        }
         long now = System.nanoTime();
         boolean moving = progress(overviewChanged, now) < 1 || progress(editChanged, now) < 1
                 || progress(slideStarted, now) < 1 || Math.abs(barAmount - (small ? 1 : 0)) > 0.01f
@@ -139,7 +151,7 @@ final class BrowserApp implements ExtraApp {
         int h = page == null ? 0 : page.frames();
         h = 31 * h + address.hashCode();
         h = 31 * h + current + 8 * tabs.size();
-        h = 31 * h + (editing ? 1 : 0) + (overview ? 2 : 0) + (pageKeyboard ? 4 : 0) + (small ? 8 : 0) + (ready() ? 16 : 0);
+        h = 31 * h + (editing ? 1 : 0) + (overview ? 2 : 0) + (inTextBox() ? 4 : 0) + (small ? 8 : 0) + (ready() ? 16 : 0);
         return moving ? 31 * h + (int) (now / 16_000_000L) : h;
     }
 
@@ -247,7 +259,7 @@ final class BrowserApp implements ExtraApp {
             g.setColor(BLUE);
             g.fillRect(28, pill + 41, Math.round((W - 56) * sweep), 3);
         }
-        keyboardIcon(g, 30, pill + 13, pageKeyboard ? BLUE : Color.DARK_GRAY);
+        keyboardIcon(g, 30, pill + 13, inTextBox() ? BLUE : Color.DARK_GRAY);
         ExtraApps.centred(g, host(), 17, Font.PLAIN, START.equals(tab().url) ? Color.GRAY : Color.BLACK, W / 2, pill + 28);
         if (page != null) {
             reloadIcon(g, W - 48, pill + 22, page.isLoading());
@@ -271,7 +283,7 @@ final class BrowserApp implements ExtraApp {
         BrowserTab page = tab().browser;
         chevron(g, 70, top + 26, -1, page != null && page.canGoBack() ? BLUE : FADED);
         reloadIcon(g, W / 2, top + 26, page != null && page.isLoading());
-        keyboardIcon(g, W - 92, top + 17, pageKeyboard ? BLUE : Color.DARK_GRAY);
+        keyboardIcon(g, W - 92, top + 17, inTextBox() ? BLUE : Color.DARK_GRAY);
     }
 
     private static void chevron(Graphics2D g, int cx, int cy, int direction, Color color) {
@@ -576,11 +588,19 @@ final class BrowserApp implements ExtraApp {
             if (address.length() < 500) {
                 address += character;
             }
-        } else if (pageKeyboard && tab().browser != null) {
+        } else if (!overview && tab().browser != null && !START.equals(tab().url)) {
+            // Also sent outside text boxes, for the page's own keyboard shortcuts.
+            tab().browser.setFocus(true);
             for (char c : character.toCharArray()) {
-                tab().browser.sendKeyTyped(c, 0);
+                tab().browser.sendKeyTyped(c, modifiers());
             }
         }
+    }
+
+    private static int modifiers() {
+        return (Screen.hasShiftDown() ? GLFW.GLFW_MOD_SHIFT : 0)
+                | (Screen.hasControlDown() ? GLFW.GLFW_MOD_CONTROL : 0)
+                | (Screen.hasAltDown() ? GLFW.GLFW_MOD_ALT : 0);
     }
 
     @Override
@@ -593,22 +613,25 @@ final class BrowserApp implements ExtraApp {
             return false;
         }
         BrowserTab page = tab().browser;
-        if (!pageKeyboard || page == null) {
+        if (overview || page == null || START.equals(tab().url)
+                || (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25)) {
             return false;
         }
-        switch (key) {
-            case GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_TAB,
-                    GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN -> {
-                int scancode = GLFW.glfwGetKeyScancode(key);
-                page.sendKeyPress(key, scancode, 0);
-                if (key == GLFW.GLFW_KEY_ENTER) {
-                    page.sendKeyTyped('\r', 0);
-                }
-                page.sendKeyRelease(key, scancode, 0);
-            }
-            default -> {
-            }
+        int scancode = GLFW.glfwGetKeyScancode(key);
+        // Outside a text box the phone's own keys (mouse lock, close, calls) keep their job.
+        if (!inTextBox() && (StrenthphoneClient.toggleMouseLockKey().matchesKey(key, scancode)
+                || StrenthphoneClient.openPhoneKey().matchesKey(key, scancode)
+                || StrenthphoneClient.answerCallKey().matchesKey(key, scancode)
+                || StrenthphoneClient.declineCallKey().matchesKey(key, scancode))) {
+            return false;
         }
+        int modifiers = modifiers();
+        page.setFocus(true);
+        page.sendKeyPress(key, scancode, modifiers);
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            page.sendKeyTyped('\r', modifiers);
+        }
+        page.sendKeyRelease(key, scancode, modifiers);
         return true;
     }
 

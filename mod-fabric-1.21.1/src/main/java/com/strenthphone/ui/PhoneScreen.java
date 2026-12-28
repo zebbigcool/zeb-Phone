@@ -4670,11 +4670,11 @@ public final class PhoneScreen extends PhoneInputScreen {
     @Override
     protected boolean onKeyDown(Key input) {
         com.strenthphone.render.ExtraApp extra = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (extra != null && input.key() != GLFW.GLFW_KEY_ESCAPE && extra.key(input.key())) {
+            canvasDirty = true;
+            return true;
+        }
         if (extra != null && extra.typing() && input.key() != GLFW.GLFW_KEY_ESCAPE) {
-            if (extra.key(input.key())) {
-                canvasDirty = true;
-                return true;
-            }
             if (input.key() == GLFW.GLFW_KEY_BACKSPACE) {
                 extra.backspace();
             } else if (input.key() == GLFW.GLFW_KEY_ENTER) {

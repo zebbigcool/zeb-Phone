@@ -27,7 +27,7 @@ public interface ExtraApp {
         return false;
     }
 
-    /** A key pressed while typing() is true; true if the app used it. */
+    /** Any key except Escape, before the phone handles it; true if the app used it. */
     default boolean key(int key) {
         return false;
     }
