@@ -5144,20 +5144,20 @@ public final class PhoneScreen extends PhoneInputScreen {
                 searchActive = false;
                 return true;
             }
-        } else if (matches(StrenthphoneClient.answerCallKey()))
+        } else if (matches(StrenthphoneClient.answerCallKey())
                 && (StrenthphoneClient.notifications().acceptIncomingCall(MinecraftClient.getInstance())
                 || StrenthphoneClient.notifications().acceptGameInvite(MinecraftClient.getInstance()))) {
             return true;
-        } else if (matches(StrenthphoneClient.declineCallKey()))
+        } else if (matches(StrenthphoneClient.declineCallKey())
                 && (StrenthphoneClient.notifications().declineIncomingCall()
                 || StrenthphoneClient.notifications().declineGameInvite())) {
             return true;
-        } else if (matches(StrenthphoneClient.toggleMouseLockKey()))) {
+        } else if (matches(StrenthphoneClient.toggleMouseLockKey())) {
             pinningToHud = true;
             StrenthphoneClient.pinPhone(this);
             MinecraftClient.getInstance().setScreen(null);
             return true;
-        } else if (matches(StrenthphoneClient.openPhoneKey()))) {
+        } else if (matches(StrenthphoneClient.openPhoneKey())) {
             if (activeApp == null && switcherState.open) {
                 switcherState.close();
                 canvasDirty = true;
