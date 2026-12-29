@@ -22,6 +22,8 @@ final class BrowserApp implements ExtraApp {
     private static final int BAR_SMALL = 84;
     private static final int BAR_APP = 100;
     private static final int MAX_TABS = 4;
+    /** How long the full bar stays after a page finishes. */
+    private static final long FINISH_MS = 350;
     private static final String START = "about:start";
     private static final Color BLUE = new Color(0x00, 0x7A, 0xFF);
     private static final Color BAR = new Color(0xF6, 0xF6, 0xF8);
@@ -37,6 +39,11 @@ final class BrowserApp implements ExtraApp {
         BrowserTab browser;
         String url;
         BufferedImage preview;
+        /** The loading bar: how full it is, and when the page started or finished. */
+        float loaded;
+        boolean loading;
+        long loadingSince;
+        long loadedAt;
 
         Tab(String url) {
             this.url = url;
@@ -139,19 +146,59 @@ final class BrowserApp implements ExtraApp {
     public int stateHash() {
         lastShown = System.currentTimeMillis();
         BrowserTab page = page();
-        if (page != null && lastShown - lastWatch > 500) {
+        updateLoading(tab(), page);
+        if (page != null && lastShown - lastWatch > (page.isLoading() ? 150 : 500)) {
             lastWatch = lastShown;
             page.executeJavaScript(BrowserTab.WATCH_FOCUS, tab().url, 0);
         }
         long now = System.nanoTime();
         boolean moving = progress(overviewChanged, now) < 1 || progress(editChanged, now) < 1
                 || progress(slideStarted, now) < 1 || Math.abs(barAmount - (small ? 1 : 0)) > 0.01f
-                || (page != null && page.isLoading());
+                || (page != null && page.isLoading()) || lastShown - tab().loadedAt < FINISH_MS;
         int h = page == null ? 0 : page.frames();
         h = 31 * h + address.hashCode();
         h = 31 * h + current + 8 * tabs.size();
         h = 31 * h + (editing ? 1 : 0) + (overview ? 2 : 0) + (inTextBox() ? 4 : 0) + (small ? 8 : 0) + (ready() ? 16 : 0);
         return moving ? 31 * h + (int) (now / 16_000_000L) : h;
+    }
+
+    /**
+     * The engine only says whether a page is loading, so the bar is built from what the page
+     * reports (document parsed, images arrived), creeps between those, and fills when loading ends.
+     */
+    private void updateLoading(Tab tab, BrowserTab page) {
+        boolean loading = page != null && page.isLoading();
+        long now = System.currentTimeMillis();
+        if (loading && !tab.loading) {
+            restartBar(tab, page);
+        } else if (!loading && tab.loading) {
+            tab.loadedAt = now;
+        }
+        tab.loading = loading;
+        if (loading) {
+            float creep = 0.1f + 0.35f * (1 - (float) Math.exp(-(now - tab.loadingSince) / 2500.0));
+            float goal = Math.min(0.95f, Math.max(creep, page.documentProgress));
+            tab.loaded += Math.max(0, goal - tab.loaded) * 0.12f;
+        } else if (tab.loaded > 0) {
+            tab.loaded += (1 - tab.loaded) * 0.35f;
+            if (now - tab.loadedAt >= FINISH_MS) {
+                tab.loaded = 0;
+            }
+        }
+    }
+
+    private static void restartBar(Tab tab, BrowserTab page) {
+        page.documentProgress = 0;
+        tab.loaded = 0.05f;
+        tab.loadingSince = System.currentTimeMillis();
+        tab.loadedAt = 0;
+    }
+
+    private void loadingBar(Graphics2D g, int x, int y, int width) {
+        if (tab().loaded > 0) {
+            g.setColor(BLUE);
+            g.fillRect(x, y, Math.round(width * Math.min(1f, tab().loaded)), 3);
+        }
     }
 
     private static float progress(long since, long now) {
@@ -246,6 +293,7 @@ final class BrowserApp implements ExtraApp {
         g.setColor(new Color(0, 0, 0, 30));
         g.fillRect(0, top, W, 1);
         if (small) {
+            loadingBar(g, 0, top, W);
             ExtraApps.centred(g, host(), 14, Font.PLAIN, Color.BLACK, W / 2, top + 24);
             return;
         }
@@ -253,11 +301,7 @@ final class BrowserApp implements ExtraApp {
         g.setColor(Color.WHITE);
         g.fill(new RoundRectangle2D.Float(16, pill, W - 32, 44, 24, 24));
         BrowserTab page = tab().browser;
-        if (page != null && page.isLoading()) {
-            float sweep = (System.currentTimeMillis() % 1600) / 1600f;
-            g.setColor(BLUE);
-            g.fillRect(28, pill + 41, Math.round((W - 56) * sweep), 3);
-        }
+        loadingBar(g, 28, pill + 41, W - 56);
         keyboardIcon(g, 30, pill + 13, inTextBox() ? BLUE : Color.DARK_GRAY);
         ExtraApps.centred(g, host(), 17, Font.PLAIN, START.equals(tab().url) ? Color.GRAY : Color.BLACK, W / 2, pill + 28);
         if (page != null) {
@@ -279,6 +323,7 @@ final class BrowserApp implements ExtraApp {
         int top = H - BAR_APP;
         g.setColor(BAR);
         g.fillRect(0, top, W, BAR_APP);
+        loadingBar(g, 0, top, W);
         BrowserTab page = tab().browser;
         chevron(g, 70, top + 26, -1, page != null && page.canGoBack() ? BLUE : FADED);
         reloadIcon(g, W / 2, top + 26, page != null && page.isLoading());
@@ -566,6 +611,7 @@ final class BrowserApp implements ExtraApp {
         small = false;
         tab().url = s;
         if (tab().browser != null) {
+            restartBar(tab(), tab().browser);
             tab().browser.loadURL(s);
             fit();
         }

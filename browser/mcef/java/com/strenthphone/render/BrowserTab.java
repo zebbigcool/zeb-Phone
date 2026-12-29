@@ -20,11 +20,17 @@ final class BrowserTab extends MCEFBrowser {
     private int frames;
     /** Set from the page: a text box has focus. */
     volatile boolean textFocused;
+    /** Set from the page: how far the current document has got, from 0 to 1. */
+    volatile float documentProgress;
     private static boolean listening;
 
     /** Reports, through the console, whether the page's focused element takes text. */
-    static final String WATCH_FOCUS = "(function(){if(window.__zebKb)return;window.__zebKb=1;var last=null;"
-            + "setInterval(function(){var e=document.activeElement;"
+    static final String WATCH_FOCUS = "(function(){if(window.__zebKb)return;window.__zebKb=1;var last=null,sent=0;"
+            + "setInterval(function(){var s=document.readyState,p=0,i=document.images,n=0,k;"
+            + "if(s==='complete')p=95;else if(s==='interactive'){for(k=0;k<i.length;k++)if(i[k].complete)n++;"
+            + "p=Math.round(50+(i.length?40*n/i.length:20))}"
+            + "if(p!==sent){sent=p;console.log('__zebload:'+p)}"
+            + "var e=document.activeElement;"
             + "while(e&&e.shadowRoot&&e.shadowRoot.activeElement)e=e.shadowRoot.activeElement;"
             + "var on=!!e&&(e.isContentEditable||e.tagName==='TEXTAREA'||(e.tagName==='INPUT'"
             + "&&!/^(button|checkbox|radio|range|submit|reset|file|image|color)$/i.test(e.type)));"
@@ -39,6 +45,14 @@ final class BrowserTab extends MCEFBrowser {
             @Override
             public boolean onConsoleMessage(CefBrowser browser, CefSettings.LogSeverity level, String message,
                                             String source, int line) {
+                if (browser instanceof BrowserTab tab && message.startsWith("__zebload:")) {
+                    try {
+                        tab.documentProgress = Math.min(1f, Integer.parseInt(message.substring(10)) / 100f);
+                    } catch (NumberFormatException ignored) {
+                        // A page wrote its own message with our prefix.
+                    }
+                    return true;
+                }
                 if (browser instanceof BrowserTab tab && message.startsWith("__zebkb:")) {
                     tab.textFocused = message.endsWith("1");
                     return true;
