@@ -67,7 +67,7 @@ public abstract class HeldItemRendererMixin {
             }
             return;
         }
-        if (client.currentScreen == null) {
+        if (!(client.currentScreen instanceof PhoneScreen)) {
             phoneScreen.renderPinnedTick(client);
         }
 

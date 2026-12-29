@@ -90,7 +90,7 @@ public final class ThirdPersonPhoneRenderer {
         }
         if (held.localPlayer()) {
             StrenthphoneClient.canvas().ensureRegistered(mc);
-            if (mc.gui.screen() == null && held.localScreen() != null) {
+            if (!(mc.gui.screen() instanceof com.strenthphone.ui.PhoneScreen) && held.localScreen() != null) {
                 held.localScreen().renderPinnedTick(mc);
             }
         }

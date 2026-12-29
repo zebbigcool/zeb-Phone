@@ -261,6 +261,10 @@ public final class PhoneScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
+        // Another screen is taking over (a menu, a container, a server): keep the phone out.
+        if (!pinningToHud && !closing && StrenthphoneClient.keepThroughMenu(this)) {
+            pinningToHud = true;
+        }
         slitherMouseHeld = false;
         slitherSpaceHeld = false;
         if (!pinningToHud && isSlitherOpen()) {

@@ -57,6 +57,8 @@ public final class StrenthphoneClient implements ClientModInitializer {
     private static KeyBinding tripodPreviewKey;
     private static PhoneScreen pinnedPhone;
     private static int pinToggleCooldown = 0;
+    /** The phone was open when a menu took over, so it opens again when the menu closes. */
+    private static boolean reopenAfterMenu;
     private static long pinnedOutOfWorldSinceMs = 0L;
     private static PhoneConfig config;
     private static PhoneDataStore phoneData;
@@ -193,6 +195,13 @@ public final class StrenthphoneClient implements ClientModInitializer {
 
             if (pinToggleCooldown > 0) {
                 pinToggleCooldown--;
+            }
+            if (reopenAfterMenu && pinnedPhone != null && client.world != null && client.currentScreen == null) {
+                PhoneScreen back = pinnedPhone;
+                pinnedPhone = null;
+                reopenAfterMenu = false;
+                back.onResumeFromPin();
+                client.setScreen(back);
             }
             if (client.world == null && pinnedPhone != null) {
                 long now = System.currentTimeMillis();
@@ -395,17 +404,30 @@ public final class StrenthphoneClient implements ClientModInitializer {
         if (client.currentScreen instanceof PhoneScreen phoneScreen) {
             return phoneScreen;
         }
-        if (client.currentScreen == null) {
+        // The pinned phone stays in hand with a menu open, as long as you are in a world.
+        if (client.currentScreen == null || client.world != null) {
             return pinnedPhone;
         }
         return null;
     }
 
     public static void pinPhone(PhoneScreen screen) {
+        reopenAfterMenu = false;
         pinnedPhone = screen;
         pinToggleCooldown = 3;
         while (toggleMouseLockKey.wasPressed()) {
         }
+    }
+
+    /** Called as the open phone screen is replaced; returns true if the phone should stay out. */
+    public static boolean keepThroughMenu(PhoneScreen screen) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null || (cameraState != null && cameraState.isTripodPlaced())) {
+            return false;
+        }
+        pinPhone(screen);
+        reopenAfterMenu = true;
+        return true;
     }
 
     public static void clearPinnedPhoneRefOnly() {

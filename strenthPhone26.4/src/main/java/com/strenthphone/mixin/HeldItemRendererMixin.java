@@ -70,7 +70,7 @@ public abstract class HeldItemRendererMixin {
             }
             return;
         }
-        if (client.gui.screen() == null) {
+        if (!(client.gui.screen() instanceof PhoneScreen)) {
             phoneScreen.renderPinnedTick(client);
         }
 
