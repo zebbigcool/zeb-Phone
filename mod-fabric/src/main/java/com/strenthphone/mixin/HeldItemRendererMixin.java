@@ -81,7 +81,7 @@ public abstract class HeldItemRendererMixin {
             float progress = phoneScreen.getOffhandArmProgress();
             float equip = Math.max(1.0f - progress, Math.max(hide, anim.handHide));
             matrices.push();
-            matrices.translate(sideSign * (PhoneDevState.armX * (1.0f - landscape) - 0.12f * landscape),
+            matrices.translate(anim.handX * (phoneRight ? 1.7f : 1.0f) + sideSign * (PhoneDevState.armX * (1.0f - landscape) - 0.12f * landscape),
                     PhoneDevState.armY * (1.0f - landscape) - 0.35f * Math.max(hide, anim.handHide) + anim.handY,
                     PhoneDevState.armZ * (1.0f - landscape) - 0.08f * landscape);
             this.renderArmHoldingItem(matrices, orderedRenderCommandQueue, light, equip, 0.0f, offhandArm);
@@ -89,6 +89,9 @@ public abstract class HeldItemRendererMixin {
         }
 
         FirstPersonPhoneRenderer.render(phoneScreen, phoneRight, matrices, new RenderQueue(orderedRenderCommandQueue), light);
-        ci.cancel();
+        // With the phone floating, the game goes on to draw the offhand item and its animations.
+        if (!anim.freeHand) {
+            ci.cancel();
+        }
     }
 }

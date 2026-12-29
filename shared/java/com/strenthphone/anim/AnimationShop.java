@@ -16,7 +16,7 @@ public final class AnimationShop {
     private static final Color GREY = new Color(0x8E, 0x8E, 0x93);
     private static final int TOP = 124;
     private static final int LABEL_H = 30;
-    private static final int ROW_H = 54;
+    private static final int ROW_H = 50;
 
     /** True while the App Store is showing this page. */
     public static boolean openInStore;
@@ -52,16 +52,16 @@ public final class AnimationShop {
                 }
                 g.setColor(Color.WHITE);
                 g.fill(new RoundRectangle2D.Float(20, y + 2, w - 40, ROW_H - 4, 16, 16));
-                text(g, a.name(), 17, Font.BOLD, TEXT, 36, y + 24);
-                text(g, a.about(), 13, Font.PLAIN, GREY, 36, y + 43);
+                text(g, a.name(), 17, Font.BOLD, TEXT, 36, y + 22);
+                text(g, a.about(), 13, Font.PLAIN, GREY, 36, y + 40);
                 boolean using = PhoneAnims.chosen(slot) == a;
                 boolean owned = a.id().isEmpty() || cfg.ownsAnimation(a.id());
                 String label = using ? "IN USE" : owned ? "USE" : "GET";
                 g.setColor(using ? BLUE : new Color(0xE9, 0xE9, 0xEE));
-                g.fill(new RoundRectangle2D.Float(w - 120, y + 12, 84, 30, 30, 30));
+                g.fill(new RoundRectangle2D.Float(w - 120, y + 10, 84, 30, 30, 30));
                 g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
                 g.setColor(using ? Color.WHITE : BLUE);
-                g.drawString(label, w - 78 - g.getFontMetrics().stringWidth(label) / 2, y + 32);
+                g.drawString(label, w - 78 - g.getFontMetrics().stringWidth(label) / 2, y + 30);
                 y += ROW_H;
             }
         }

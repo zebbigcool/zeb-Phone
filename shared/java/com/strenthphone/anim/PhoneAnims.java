@@ -26,6 +26,7 @@ public final class PhoneAnims {
     public static final Anim[] ALL = {
             new Anim(Slot.TAKE_OUT, "", "Classic", "Slides up in your hand", 0.19f),
             new Anim(Slot.TAKE_OUT, "take.toss", "Toss & Flip", "Tossed up for a full flip", 0.95f),
+            new Anim(Slot.TAKE_OUT, "take.catch", "Toss & Catch", "Spins high, caught from the side", 1.3f),
             new Anim(Slot.TAKE_OUT, "take.fly", "Fly In", "Loops in on its own", 1.0f),
             new Anim(Slot.TAKE_OUT, "take.spin", "Spin Up", "Rises with two spins", 0.7f),
             new Anim(Slot.HOLD, "", "Classic", "Held still", 0),
@@ -50,7 +51,11 @@ public final class PhoneAnims {
         public float roll;
         public float scale = 1;
         public float handY;
+        /** Sideways hand offset in view space (negative is left), not mirrored. */
+        public float handX;
         public float handHide;
+        /** The hand is not needed for the phone, so whatever it holds can be shown. */
+        public boolean freeHand;
     }
 
     private static final Map<Object, Long> OPENED = new WeakHashMap<>();
@@ -132,6 +137,30 @@ public final class PhoneAnims {
                     p.handY = 0.12f * sin(v / 0.5f);
                 }
             }
+            case "take.catch" -> {
+                p.rise = smooth(u / 0.2f);
+                if (u > 0.2f && u < 0.3f) {
+                    p.handY = -0.06f * sin((u - 0.2f) / 0.1f);
+                    p.y += p.handY * 0.7f;
+                } else if (u >= 0.3f && u < 0.82f) {
+                    // In the air: end over end three times.
+                    float v = (u - 0.3f) / 0.52f;
+                    p.y += 0.24f * 4 * v * (1 - v);
+                    p.pitch -= 1080 * v;
+                    p.handY = 0.12f * sin(v / 0.2f);
+                }
+                if (u >= 0.36f && u < 0.56f) {
+                    p.handHide = smooth((u - 0.36f) / 0.1f);
+                } else if (u >= 0.56f && u < 0.82f) {
+                    // Waits out of frame on the left, then snaps across to the catch.
+                    float left = 1 - clamp((u - 0.70f) / 0.12f);
+                    p.handX = -0.95f * left * left * left;
+                } else if (u >= 0.82f) {
+                    float jolt = sin((u - 0.82f) / 0.18f);
+                    p.y -= 0.045f * jolt;
+                    p.handY -= 0.045f * jolt;
+                }
+            }
             case "take.fly" -> {
                 float v = smooth(u);
                 double turn = Math.PI * 2 * v;
@@ -160,8 +189,9 @@ public final class PhoneAnims {
         }
         float in = smooth(since / 0.6f) * strength;
         if (id.equals("hold.float")) {
-            p.handHide = smooth(since / 0.4f) * strength;
-            p.y += in * (0.03f + 0.014f * (float) Math.sin(since * 2.2f));
+            p.handHide = Math.max(p.handHide, smooth(since / 0.4f) * strength);
+            p.freeHand = since >= 0.4f && strength >= 1;
+            p.y += in * (0.10f + 0.014f * (float) Math.sin(since * 2.2f));
             p.x += in * 0.005f * (float) Math.sin(since * 0.9f);
             p.roll += in * 2.5f * (float) Math.sin(since * 1.3f);
             p.yaw += in * 5f * (float) Math.sin(since * 0.8f);
