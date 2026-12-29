@@ -261,6 +261,10 @@ public final class PhoneScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
+        com.strenthphone.render.ExtraApp pressed = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (pressed != null) {
+            pressed.release();
+        }
         // Another screen is taking over (a menu, a container, a server): keep the phone out.
         if (!pinningToHud && !closing && StrenthphoneClient.keepThroughMenu(this)) {
             pinningToHud = true;
@@ -1249,6 +1253,12 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+        com.strenthphone.render.ExtraApp dragged = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (dragged != null && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            Vector2f at = FirstPersonPhoneRenderer.raycastMouseToCanvas(click.x(), click.y(), this.width, this.height);
+            dragged.drag(at.x, at.y);
+            canvasDirty = true;
+        }
         if (activeDevSlider >= 0 && PhoneDevState.panelOpen && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             updateDevSliderFromMouse(activeDevSlider, click.x(), isPhoneOnRight());
             return true;
@@ -1394,6 +1404,11 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
+        com.strenthphone.render.ExtraApp held = com.strenthphone.render.ExtraApps.get(pipOpenApp());
+        if (held != null && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            held.release();
+            canvasDirty = true;
+        }
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             slitherMouseHeld = false;
         }

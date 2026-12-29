@@ -63,6 +63,10 @@ final class BrowserApp implements ExtraApp {
     private long lastShown;
     private long lastPause;
     private long lastWatch;
+    /** The page holding the left mouse button, and where the mouse last was on it. */
+    private BrowserTab held;
+    private int heldX;
+    private int heldY;
 
     BrowserApp(String home, boolean chrome) {
         this.home = home;
@@ -405,8 +409,11 @@ final class BrowserApp implements ExtraApp {
                 int y = Math.round(my) - TOP;
                 page.setFocus(true);
                 page.sendMouseMove(x, y);
+                release();
                 page.sendMousePress(x, y, ExtraApps.LEFT_BUTTON);
-                page.sendMouseRelease(x, y, ExtraApps.LEFT_BUTTON);
+                held = page;
+                heldX = x;
+                heldY = y;
             }
         } else if (chrome) {
             clickToolbar(mx, my);
@@ -502,6 +509,7 @@ final class BrowserApp implements ExtraApp {
     }
 
     private void closeTab(int i) {
+        release();
         Tab gone = tabs.remove(i);
         if (gone.browser != null) {
             gone.browser.close();
@@ -560,6 +568,24 @@ final class BrowserApp implements ExtraApp {
         if (tab().browser != null) {
             tab().browser.loadURL(s);
             fit();
+        }
+    }
+
+    @Override
+    public void drag(float mx, float my) {
+        if (held != null) {
+            // Kept inside the page, so a slider can still be pulled all the way to its end.
+            heldX = Math.max(0, Math.min(W - 1, Math.round(mx)));
+            heldY = Math.max(0, Math.min(bottom() - TOP - 1, Math.round(my) - TOP));
+            held.sendMouseMove(heldX, heldY);
+        }
+    }
+
+    @Override
+    public void release() {
+        if (held != null) {
+            held.sendMouseRelease(heldX, heldY, ExtraApps.LEFT_BUTTON);
+            held = null;
         }
     }
 

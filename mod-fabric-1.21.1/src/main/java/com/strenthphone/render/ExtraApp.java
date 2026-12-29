@@ -22,6 +22,14 @@ public interface ExtraApp {
     default void enter() {
     }
 
+    /** The mouse moved with the left button still down from a click on this app. */
+    default void drag(float mx, float my) {
+    }
+
+    /** The left button came back up; safe to call when nothing is held. */
+    default void release() {
+    }
+
     /** Mouse wheel over the screen; true if the app used it. */
     default boolean scroll(float mx, float my, double amount) {
         return false;
