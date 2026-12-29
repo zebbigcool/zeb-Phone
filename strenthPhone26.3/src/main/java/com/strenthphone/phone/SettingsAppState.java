@@ -11,7 +11,8 @@ public final class SettingsAppState {
         WALLPAPER_GALLERY,
         MIC,
         DISPLAY,
-        NOTIFICATIONS
+        NOTIFICATIONS,
+        ANIMATIONS
     }
 
     public Page page = Page.MAIN;
@@ -57,7 +58,7 @@ public final class SettingsAppState {
             page = Page.GENERAL;
             return true;
         }
-        if (page == Page.GENERAL || page == Page.DISPLAY || page == Page.MIC || page == Page.NOTIFICATIONS) {
+        if (page == Page.GENERAL || page == Page.DISPLAY || page == Page.MIC || page == Page.NOTIFICATIONS || page == Page.ANIMATIONS) {
             page = Page.MAIN;
             return true;
         }
@@ -71,6 +72,7 @@ public final class SettingsAppState {
     public int stateHash(PhoneConfig cfg) {
         int h = 17;
         h = 31 * h + page.ordinal();
+        h = 31 * h + com.strenthphone.anim.AnimationShop.stateHash();
         h = 31 * h + (draggingBrightness ? 1 : 0);
         h = 31 * h + (draggingMicGain ? 1 : 0);
         h = 31 * h + (draggingCallVolume ? 1 : 0);

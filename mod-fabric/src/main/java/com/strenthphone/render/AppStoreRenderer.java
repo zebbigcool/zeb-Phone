@@ -138,6 +138,10 @@ public final class AppStoreRenderer {
             PhoneAppRenderer.StatusBarDrawer statusBarDrawer,
             Function<PhoneApp, BufferedImage> iconProvider
     ) {
+        if (com.strenthphone.anim.AnimationShop.openInStore) {
+            com.strenthphone.anim.AnimationShop.draw(g, statusBarDrawer);
+            return;
+        }
         if (state.detailApp != null) {
             renderDetailView(g, mx, my, state, draggingHomeBar, statusBarDrawer, iconProvider);
             return;
@@ -203,10 +207,14 @@ public final class AppStoreRenderer {
             drawLeftText(g, "Phone Games", fontBold22, 22.0f, listTop(state) - 16.0f, TEXT_PRIMARY);
             drawLeftText(g, StoreAppState.GAME_APPS.size() + (StoreAppState.GAME_APPS.size() == 1 ? " Game" : " Games"), fontReg14, w - 88.0f, listTop(state) - 16.0f, TEXT_SECONDARY);
         } else {
-            StoreAppState.StoreListing featured = state.activeTab == StoreAppState.Tab.TODAY
+            if (state.activeTab == StoreAppState.Tab.TODAY) {
+                com.strenthphone.anim.AnimationShop.drawCard(g, HERO_X, HERO_Y, HERO_W, HERO_H);
+            } else {
+                StoreAppState.StoreListing featured = state.activeTab == StoreAppState.Tab.TODAY
                     ? state.findListing(PhoneApp.CAMERA)
                     : state.findListing(PhoneApp.MESSAGES);
-            renderFeaturedCard(g, mx, my, state, cfg, featured, iconProvider);
+                renderFeaturedCard(g, mx, my, state, cfg, featured, iconProvider);
+            }
             String secTitle = state.activeTab == StoreAppState.Tab.TODAY ? "Everyday apps" : "All System Apps";
             drawLeftText(g, secTitle, fontBold22, 22.0f, listTop(state) - 16.0f, TEXT_PRIMARY);
             drawLeftText(g, StoreAppState.SYSTEM_APPS.size() + " Apps", fontReg14, w - 78.0f, listTop(state) - 16.0f, TEXT_SECONDARY);

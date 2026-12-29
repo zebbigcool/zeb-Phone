@@ -1,0 +1,2 @@
+// Code with no version-specific Minecraft calls, compiled into every module.
+sourceSets.main.java.srcDir file('../shared/java')

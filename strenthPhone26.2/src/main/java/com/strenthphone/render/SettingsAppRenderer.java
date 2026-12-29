@@ -186,6 +186,7 @@ public final class SettingsAppRenderer {
             case MIC -> renderMicPage(g, mx, my, state, draggingHomeBar, statusBarDrawer);
             case DISPLAY -> renderDisplayPage(g, mx, my, state, draggingHomeBar, statusBarDrawer);
             case NOTIFICATIONS -> renderNotificationsPage(g, mx, my, state, draggingHomeBar, statusBarDrawer);
+            case ANIMATIONS -> com.strenthphone.anim.AnimationShop.draw(g, statusBarDrawer);
             default -> renderMainPage(g, mx, my, draggingHomeBar, statusBarDrawer);
         }
     }
@@ -229,7 +230,7 @@ public final class SettingsAppRenderer {
         }
 
         g.setColor(Color.WHITE);
-        g.fill(new RoundRectangle2D.Float(CARD_X, MAIN_GROUP_Y, CARD_W, MAIN_ROW_H * 5, 18, 18));
+        g.fill(new RoundRectangle2D.Float(CARD_X, MAIN_GROUP_Y, CARD_W, MAIN_ROW_H * 6, 18, 18));
 
         int r0 = MAIN_GROUP_Y;
         drawIconTile(g, CARD_X + 16, r0 + 15, IOS_ORANGE, iconAirplaneWhite);
@@ -258,7 +259,7 @@ public final class SettingsAppRenderer {
         boolean dispHover = mx >= CARD_X && mx <= CARD_X + CARD_W && my >= r2 && my < r2 + MAIN_ROW_H;
         if (dispHover) {
             Shape oldClip = g.getClip();
-            g.setClip(new RoundRectangle2D.Float(CARD_X, MAIN_GROUP_Y, CARD_W, MAIN_ROW_H * 5, 18, 18));
+            g.setClip(new RoundRectangle2D.Float(CARD_X, MAIN_GROUP_Y, CARD_W, MAIN_ROW_H * 6, 18, 18));
             g.setColor(new Color(0xF6, 0xF7, 0xFA));
             g.fillRect(CARD_X, r2, CARD_W, MAIN_ROW_H);
             g.setClip(oldClip);
@@ -289,7 +290,7 @@ public final class SettingsAppRenderer {
         boolean notifHover = mx >= CARD_X && mx <= CARD_X + CARD_W && my >= notifY && my < notifY + MAIN_ROW_H;
         if (notifHover) {
             Shape oldClip = g.getClip();
-            g.setClip(new RoundRectangle2D.Float(CARD_X, MAIN_GROUP_Y, CARD_W, MAIN_ROW_H * 5, 18, 18));
+            g.setClip(new RoundRectangle2D.Float(CARD_X, MAIN_GROUP_Y, CARD_W, MAIN_ROW_H * 6, 18, 18));
             g.setColor(new Color(0xF6, 0xF7, 0xFA));
             g.fillRect(CARD_X, notifY, CARD_W, MAIN_ROW_H);
             g.setClip(oldClip);
@@ -298,6 +299,18 @@ public final class SettingsAppRenderer {
         drawLeftText(g, "Notifications", fontReg18, CARD_X + 64.0f, notifY + 37.0f, TEXT_PRIMARY);
         if (iconChevronRight != null) {
             g.drawImage(iconChevronRight, CARD_X + CARD_W - 28, notifY + 23, null);
+        }
+
+        int animY = MAIN_GROUP_Y + MAIN_ROW_H * 5;
+        g.setColor(DIVIDER);
+        g.fillRect(CARD_X + 64, animY - 1, CARD_W - 80, 1);
+        g.setColor(new Color(0x5B, 0x4B, 0xE0));
+        g.fill(new RoundRectangle2D.Float(CARD_X + 16, animY + 15, 32, 32, 9, 9));
+        g.setColor(Color.WHITE);
+        g.fillPolygon(new int[]{CARD_X + 27, CARD_X + 39, CARD_X + 27}, new int[]{animY + 23, animY + 31, animY + 39}, 3);
+        drawLeftText(g, "Animations", fontReg18, CARD_X + 64.0f, animY + 37.0f, TEXT_PRIMARY);
+        if (iconChevronRight != null) {
+            g.drawImage(iconChevronRight, CARD_X + CARD_W - 28, animY + 23, null);
         }
         drawLightHomeBar(g, mx, my, draggingHomeBar);
     }

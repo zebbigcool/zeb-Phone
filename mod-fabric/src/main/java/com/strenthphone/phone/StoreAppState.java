@@ -294,6 +294,7 @@ public final class StoreAppState {
     public int stateHash(PhoneConfig cfg) {
         int h = 17;
         h = 31 * h + activeTab.ordinal();
+        h = 31 * h + com.strenthphone.anim.AnimationShop.stateHash();
         h = 31 * h + (detailApp == null ? -1 : detailApp.ordinal());
         h = 31 * h + searchQuery.hashCode();
         h = 31 * h + (searchFocused ? 1 : 0);

@@ -60,3 +60,4 @@ jar {
 apply from: '../overlay.gradle'
 
 apply from: '../browser/browser.gradle'
+apply from: '../shared/shared.gradle'

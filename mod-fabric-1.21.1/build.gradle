@@ -58,3 +58,4 @@ jar {
 }
 
 apply from: '../browser/browser.gradle'
+apply from: '../shared/shared.gradle'

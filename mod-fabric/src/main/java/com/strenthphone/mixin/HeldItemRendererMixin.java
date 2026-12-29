@@ -75,13 +75,14 @@ public abstract class HeldItemRendererMixin {
         boolean phoneRight = offhandArm == Arm.RIGHT;
         float sideSign = phoneRight ? 1.0f : -1.0f;
 
-        if (landscape <= 0.45f && (phoneScreen.isOffhandArmActive() || landscape > 0.001f)) {
+        com.strenthphone.anim.PhoneAnims.Pose anim = phoneScreen.animationPose();
+        if (landscape <= 0.45f && anim.handHide < 0.99f && (phoneScreen.isOffhandArmActive() || landscape > 0.001f)) {
             float hide = Math.min(1.0f, landscape / 0.45f);
             float progress = phoneScreen.getOffhandArmProgress();
-            float equip = Math.max(1.0f - progress, hide);
+            float equip = Math.max(1.0f - progress, Math.max(hide, anim.handHide));
             matrices.push();
             matrices.translate(sideSign * (PhoneDevState.armX * (1.0f - landscape) - 0.12f * landscape),
-                    PhoneDevState.armY * (1.0f - landscape) - 0.35f * hide,
+                    PhoneDevState.armY * (1.0f - landscape) - 0.35f * Math.max(hide, anim.handHide) + anim.handY,
                     PhoneDevState.armZ * (1.0f - landscape) - 0.08f * landscape);
             this.renderArmHoldingItem(matrices, orderedRenderCommandQueue, light, equip, 0.0f, offhandArm);
             matrices.pop();

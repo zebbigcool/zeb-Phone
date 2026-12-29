@@ -36,7 +36,8 @@ public final class FirstPersonPhoneRenderer {
         MinecraftClient mc = MinecraftClient.getInstance();
         StrenthphoneClient.canvas().ensureRegistered(mc);
 
-        float open = screen.getEasedOpenProgress();
+        com.strenthphone.anim.PhoneAnims.Pose anim = screen.animationPose();
+        float open = anim.rise;
         float sideSign = phoneRight ? 1.0f : -1.0f;
 
         float tx = PhoneDevState.customActive ? PhoneDevState.posX : (0.44f * sideSign);
@@ -53,6 +54,12 @@ public final class FirstPersonPhoneRenderer {
         float yaw = screen.getActiveYaw() * (1.0f - landscape);
         float pitch = screen.getActivePitch() * (1.0f - landscape);
         float roll = screen.getActiveRoll() * (1.0f - landscape) + 90.0f * landscape;
+        tx += anim.x * sideSign;
+        ty += anim.y;
+        yaw += anim.yaw * sideSign;
+        pitch += anim.pitch;
+        roll += anim.roll * sideSign;
+        sc *= anim.scale;
         int caseColor = StrenthphoneClient.config().getCaseColor();
 
         matrices.push();

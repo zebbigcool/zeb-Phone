@@ -62,6 +62,8 @@ public final class PhoneConfig {
     private float notificationScale = 1.0f;
     private Set<String> uninstalledApps = new HashSet<>();
     private Set<String> installedOptionalApps = new HashSet<>();
+    private Set<String> ownedAnimations = new HashSet<>();
+    private java.util.Map<String, String> chosenAnimations = new java.util.HashMap<>();
     private List<String> homeAppOrder = new ArrayList<>();
     private List<String> dockAppOrder = new ArrayList<>();
 
@@ -140,6 +142,29 @@ public final class PhoneConfig {
             Files.writeString(CONFIG_PATH, GSON.toJson(this));
         } catch (IOException ignored) {
         }
+    }
+
+    public boolean ownsAnimation(String id) {
+        return ownedAnimations != null && ownedAnimations.contains(id);
+    }
+
+    /** The picked animation id for a slot; empty for the built-in one. */
+    public String animation(String slot) {
+        return chosenAnimations == null ? "" : chosenAnimations.getOrDefault(slot, "");
+    }
+
+    public void chooseAnimation(String slot, String id) {
+        if (ownedAnimations == null) {
+            ownedAnimations = new HashSet<>();
+        }
+        if (chosenAnimations == null) {
+            chosenAnimations = new java.util.HashMap<>();
+        }
+        if (!id.isEmpty()) {
+            ownedAnimations.add(id);
+        }
+        chosenAnimations.put(slot, id);
+        save();
     }
 
     public int getCaseColor() {

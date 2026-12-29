@@ -667,7 +667,7 @@ public final class PhoneScreen extends PhoneScreenBase {
         float step = dt / 0.35f;
         landscapeProgress = isSlitherOpen() ? Math.min(1.0f, landscapeProgress + step) : Math.max(0.0f, landscapeProgress - step);
         if (closing) {
-            openProgress = Math.max(0.0f, openProgress - dt * 6.0f);
+            openProgress = Math.max(0.0f, openProgress - dt * com.strenthphone.anim.PhoneAnims.closeSpeed());
             if (openProgress <= 0.01f) {
                 super.onClose();
             }
@@ -2253,6 +2253,13 @@ public final class PhoneScreen extends PhoneScreenBase {
     }
 
     private boolean handleSettingsAppClick(float mx, float my) {
+        if (settingsAppState.page == SettingsAppState.Page.ANIMATIONS) {
+            if (com.strenthphone.anim.AnimationShop.click(mx, my)) {
+                settingsAppState.back();
+            }
+            canvasDirty = true;
+            return true;
+        }
         PhoneConfig cfg = StrenthphoneClient.config();
 
         if (settingsAppState.wallpaperSources) {
@@ -2290,6 +2297,13 @@ public final class PhoneScreen extends PhoneScreenBase {
             if (mx >= SettingsAppRenderer.CARD_X && mx <= SettingsAppRenderer.CARD_X + SettingsAppRenderer.CARD_W
                     && my >= r1 && my < r1 + SettingsAppRenderer.MAIN_ROW_H) {
                 settingsAppState.open(SettingsAppState.Page.GENERAL);
+                canvasDirty = true;
+                return true;
+            }
+            int animY = r0 + SettingsAppRenderer.MAIN_ROW_H * 5;
+            if (mx >= SettingsAppRenderer.CARD_X && mx <= SettingsAppRenderer.CARD_X + SettingsAppRenderer.CARD_W
+                    && my >= animY && my < animY + SettingsAppRenderer.MAIN_ROW_H) {
+                settingsAppState.open(SettingsAppState.Page.ANIMATIONS);
                 canvasDirty = true;
                 return true;
             }
@@ -3991,6 +4005,13 @@ public final class PhoneScreen extends PhoneScreenBase {
     }
 
     private boolean handleStoreAppClick(float mx, float my) {
+        if (com.strenthphone.anim.AnimationShop.openInStore) {
+            if (com.strenthphone.anim.AnimationShop.click(mx, my)) {
+                com.strenthphone.anim.AnimationShop.openInStore = false;
+            }
+            canvasDirty = true;
+            return true;
+        }
         int w = PhoneScreenCanvas.WIDTH;
         PhoneConfig cfg = StrenthphoneClient.config();
 
@@ -4052,6 +4073,11 @@ public final class PhoneScreen extends PhoneScreenBase {
             storeAppState.searchFocused = false;
         } else if (mx >= AppStoreRenderer.HERO_X && mx <= AppStoreRenderer.HERO_X + AppStoreRenderer.HERO_W
                 && my >= AppStoreRenderer.HERO_Y && my <= AppStoreRenderer.HERO_Y + AppStoreRenderer.HERO_H) {
+            if (storeAppState.activeTab == StoreAppState.Tab.TODAY) {
+                com.strenthphone.anim.AnimationShop.openInStore = true;
+                canvasDirty = true;
+                return true;
+            }
             PhoneApp featured = switch (storeAppState.activeTab) {
                 case TODAY -> PhoneApp.CAMERA;
                 case GAMES -> PhoneApp.SUBWAY_SURFERS;
@@ -5370,6 +5396,11 @@ public final class PhoneScreen extends PhoneScreenBase {
             textInputFocused = focused;
             minecraft.onTextInputFocusChange(this, focused);
         }
+    }
+
+    /** This frame's take-out, holding or put-away movement. */
+    public com.strenthphone.anim.PhoneAnims.Pose animationPose() {
+        return com.strenthphone.anim.PhoneAnims.pose(this, closing, openProgress, getEasedOpenProgress(), landscapePose());
     }
 
     public float getEasedOpenProgress() {
